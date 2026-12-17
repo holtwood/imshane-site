@@ -163,6 +163,8 @@ info.push(`font files referenced: ${new Set(fontUrls).size}, missing: ${missingF
 let seoErr = 0;
 for (const [route, html] of Object.entries(pageHtml)) {
   if (route.startsWith("/post/")) continue;
+  // 搜索引擎站长验证文件（public/ 下的裸 html）不是内容页，跳过 SEO/h1 检查。
+  if (/^\/(?:baidu_verify_|google)[^/]*$/.test(route)) continue;
   const need = ["<title>", 'name="description"', 'name="author"', 'rel="canonical"', 'property="og:title"', 'property="og:description"', 'property="og:url"', 'property="og:image"', 'property="og:image:alt"', 'property="og:site_name"'];
   for (const n of need) if (!html.includes(n)) { seoErr++; P("P2", `${route}: missing ${n}`); }
   const h1Count = (html.match(/<h1[ >]/g) || []).length;
