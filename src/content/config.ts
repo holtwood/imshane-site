@@ -2,17 +2,19 @@ import { defineCollection, z } from "astro:content";
 
 const blog = defineCollection({
   type: "content",
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
-    tags: z.array(z.string()).optional().default([]),
-    categories: z.array(z.string()).optional().default([]),
-    draft: z.boolean().optional(),
-    featured: z.boolean().optional(),
-    legacyUrl: z.string().optional(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      date: z.coerce.date(),
+      updatedDate: z.coerce.date().optional(),
+      tags: z.array(z.string()).optional().default([]),
+      categories: z.array(z.string()).optional().default([]),
+      draft: z.boolean().optional(),
+      featured: z.boolean().optional(),
+      legacyUrl: z.string().optional(),
+      cover: image().optional(),
+    }),
 });
 
 const work = defineCollection({

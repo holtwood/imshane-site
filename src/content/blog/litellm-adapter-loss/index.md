@@ -3,6 +3,7 @@
 title: "逐字段比对只剩 2.8%：我为什么拆掉 LiteLLM"
 description: "同一请求双链路回放：字段一致率直连 99.9%，经 LiteLLM 只剩 2.8%。"
 date: '2026-10-12'
+cover: "./cover.png"
 tags:
   - "自托管"
   - "AI 基础设施"

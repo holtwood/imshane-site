@@ -6,6 +6,7 @@ import FormattedDate from "@components/FormattedDate.astro";
 import Link from "@components/Link.astro";
 import { readingTime, readingMinutes } from "@lib/utils";
 import BackToPrev from "@components/BackToPrev.astro";
+import { getImage } from "astro:assets";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog"))
@@ -30,13 +31,16 @@ type Props = {
 
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await post.render();
-const { title, date, updatedDate, tags, categories } = post.data;
+const { title, date, updatedDate, tags, categories, cover } = post.data;
+const coverImage = cover
+  ? await getImage({ src: cover, width: 1200, format: "png" })
+  : null;
 
 const tocHeadings = headings.filter(h => h.depth >= 2 && h.depth <= 3);
 const showToc = tocHeadings.length >= 4 || readingMinutes(post.body) >= 8;
 ---
 
-<PageLayout title={title} description={post.data.description} type="article" publishedTime={date.toISOString()} modifiedTime={updatedDate?.toISOString()}>
+<PageLayout title={title} description={post.data.description} image={coverImage?.src} type="article" publishedTime={date.toISOString()} modifiedTime={updatedDate?.toISOString()}>
   <Container>
     <div class="animate">
       <BackToPrev href="/blog/">
@@ -75,6 +79,14 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body) >= 8;
         </div>
       )}
     </div>
+    {coverImage && (
+      <img
+        src={coverImage.src}
+        {...coverImage.attributes}
+        alt={title}
+        class="animate my-8 w-full h-auto rounded-lg border border-black/10 dark:border-white/15"
+      />
+    )}
     {showToc && (
       <details class="animate toc my-8 text-sm border border-black/10 dark:border-white/15 rounded px-4 py-3">
         <summary class="cursor-pointer select-none font-medium text-black/60 dark:text-white/70">
