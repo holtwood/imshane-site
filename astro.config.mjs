@@ -5,6 +5,7 @@ import matter from "gray-matter";
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
+import tailwindcss from "@tailwindcss/vite";
 import { unified } from "@astrojs/markdown-remark";
 import Slugger from "github-slugger";
 import { visit } from "unist-util-visit";
@@ -129,6 +130,7 @@ export default defineConfig({
   trailingSlash: "always",
   compressHTML: true,
   vite: {
+    plugins: [tailwindcss()],
     build: {
       cssMinify: "esbuild",
     },

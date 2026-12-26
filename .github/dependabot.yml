@@ -12,12 +12,6 @@ updates:
     cooldown:
       default-days: 7
     ignore:
-      # tailwindcss 4 / tailwind-merge 3 需随 Tailwind 4 专项迁移一并处理，
-      # 不能由 dependabot 顺带升级（v3 分支的 patch/minor 仍然接收）
-      - dependency-name: "tailwindcss"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "tailwind-merge"
-        update-types: ["version-update:semver-major"]
       # typescript major 需待 typescript-eslint 支持后解除
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
@@ -28,8 +22,7 @@ updates:
           - "@astrojs/*"
           - "tailwindcss"
           - "@tailwindcss/*"
-          - "postcss"
-          - "autoprefixer"
+          - "tailwind-merge"
       lint:
         patterns:
           - "eslint"

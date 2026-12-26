@@ -1,33 +1,53 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
 
-html {
-  overflow-y: scroll;
-  scroll-padding-top: 6rem;
-  color-scheme: light;
+@theme {
+  --font-sans: "CodeNewRoman", "Resource Han Rounded CN", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif: "CodeNewRoman", "Resource Han Rounded CN", "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "SimSun", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: "CodeNewRoman", "Resource Han Rounded CN", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
-html.dark {
-  color-scheme: dark;
-}
+@layer base {
+  html {
+    overflow-y: scroll;
+    scroll-padding-top: 6rem;
+    color-scheme: light;
+  }
 
-html,
-body {
-  @apply size-full;
-}
+  html.dark {
+    color-scheme: dark;
+  }
 
-body {
-  @apply font-sans antialiased;
-  @apply flex flex-col;
-  @apply bg-stone-100 dark:bg-stone-900;
-  @apply text-black/70 dark:text-white/80;
-}
+  html,
+  body {
+    @apply size-full;
+  }
 
-header {
-  @apply fixed top-0 left-0 right-0 z-50 py-5;
-  @apply bg-stone-100/75 dark:bg-stone-900/25;
-  @apply backdrop-blur-sm saturate-200;
+  body {
+    @apply font-sans antialiased;
+    @apply flex flex-col;
+    @apply bg-stone-100 dark:bg-stone-900;
+    @apply text-black/70 dark:text-white/80;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  header {
+    @apply fixed top-0 left-0 right-0 z-50 py-5;
+    @apply bg-stone-100/75 dark:bg-stone-900/25;
+    @apply backdrop-blur-xs saturate-200;
+  }
+
+  main {
+    @apply flex-1 py-32;
+  }
+
+  footer {
+    @apply py-5 text-sm;
+  }
 }
 
 [data-theme-button][aria-pressed="true"] {
@@ -42,18 +62,23 @@ header {
   @apply outline-none ring-2 ring-black/40 dark:ring-white/40;
 }
 
-main {
-  @apply flex-1 py-32;
-}
+@layer components {
+  article {
+    @apply max-w-full prose dark:prose-invert prose-img:mx-auto prose-img:my-auto;
+    @apply prose-headings:font-semibold;
+    @apply prose-headings:text-black dark:prose-headings:text-white;
+  }
 
-footer {
-  @apply py-5 text-sm;
-}
+  article a {
+    @apply font-sans text-current underline underline-offset-2;
+    @apply decoration-black/15 dark:decoration-white/30;
+    @apply transition-colors duration-300 ease-in-out;
+  }
 
-article {
-  @apply max-w-full prose dark:prose-invert prose-img:mx-auto prose-img:my-auto;
-  @apply prose-headings:font-semibold;
-  @apply prose-headings:text-black prose-headings:dark:text-white;
+  article a:hover {
+    @apply text-black dark:text-white;
+    @apply decoration-black/25 dark:decoration-white/50;
+  }
 }
 
 article :is(h2, h3, h4) {
@@ -167,7 +192,7 @@ dialog.site-dialog {
 }
 
 dialog.site-dialog::backdrop {
-  @apply bg-black/70 backdrop-blur-sm;
+  @apply bg-black/70 backdrop-blur-xs;
 }
 
 dialog#image-lightbox[open] {
@@ -324,18 +349,6 @@ dialog#site-search[open] {
 
 .toc li.toc-h3 {
   @apply ml-8;
-}
-
-@layer utilities {
-  article a {
-    @apply font-sans text-current underline underline-offset-2;
-    @apply decoration-black/15 dark:decoration-white/30;
-    @apply transition-colors duration-300 ease-in-out;
-  }
-  article a:hover {
-    @apply text-black dark:text-white;
-    @apply decoration-black/25 dark:decoration-white/50;
-  }
 }
 
 .animate {
