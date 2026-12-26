@@ -1,4 +1,6 @@
-# Current Production Topology（Phase 9 只读审计结果）
+# Production Topology Snapshot（2026-09-17 只读审计）
+
+> 时点说明：本文是 2026-09-17 的只读审计快照，不是实时拓扑文档。当前参考站点配置见 `deploy/imshane.caddy.example`；实际线上拓扑与运维状态以私有 dev-home ops 仓库为准。
 
 审计时间：2026-09-17。审计方式：纯只读（inspect/curl/dig/openssl/读配置文件），未做任何变更。
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// 迁移结果校验：src/dst/dist 覆盖、title/date/legacyUrl、slug 映射、
+// 迁移结果只读校验：src/dst/dist 覆盖、title/date/legacyUrl、slug 映射、
 // 正文结构完整性（heading/fence/link 计数）、代码块内容、远程图片、URL 唯一性。
+// 需要重新生成 old-url-map.csv 时显式运行 pnpm generate:url-map。
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
@@ -109,7 +110,7 @@ const actualUrlMap = fs.existsSync(urlMapPath) ? fs.readFileSync(urlMapPath, "ut
 if (actualUrlMap === expectedUrlMap) {
   console.log("PASS  old-url-map.csv matches migration source");
 } else {
-  console.log(`FAIL  old-url-map.csv ${actualUrlMap === null ? "is missing" : "differs from migration source"}`);
+  console.log(`FAIL  old-url-map.csv ${actualUrlMap === null ? "is missing" : "differs from migration source"} (run pnpm generate:url-map to regenerate intentionally)`);
   process.exitCode = 1;
 }
 
