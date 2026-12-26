@@ -26,23 +26,38 @@ const htmlFiles = [];
 const routes = htmlFiles.map(f => "/" + path.relative(DIST, f).replace(/index\.html$/, "").replace(/\.html$/, ""));
 
 // ---------- 2. Route inventory ----------
-const blogSources = fs.readdirSync(SRCBLOG)
-  .filter(d => fs.existsSync(path.join(SRCBLOG, d, "index.md")))
-  .map(slug => ({
-    slug,
-    data: matter(fs.readFileSync(path.join(SRCBLOG, slug, "index.md"), "utf8")).data,
-  }));
+function readCollectionEntries(baseDir) {
+  return fs.readdirSync(baseDir, { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .flatMap(entry => {
+      for (const filename of ["index.md", "index.mdx"]) {
+        const filePath = path.join(baseDir, entry.name, filename);
+        if (!fs.existsSync(filePath)) continue;
+        return [{
+          slug: entry.name,
+          data: matter(fs.readFileSync(filePath, "utf8")).data,
+        }];
+      }
+      return [];
+    });
+}
+
+const blogSources = readCollectionEntries(SRCBLOG);
 const blogDirs = blogSources.filter(post => !post.data.draft).map(post => post.slug);
 const draftDirs = blogSources.filter(post => post.data.draft).map(post => post.slug);
-const projSources = fs.readdirSync(SRCPROJ)
-  .filter(d => fs.existsSync(path.join(SRCPROJ, d, "index.md")))
-  .map(slug => ({
-    slug,
-    data: matter(fs.readFileSync(path.join(SRCPROJ, slug, "index.md"), "utf8")).data,
-  }))
+const projSources = readCollectionEntries(SRCPROJ)
   .filter(post => !post.data.draft)
   .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99) || a.slug.localeCompare(b.slug));
 const projDirs = projSources.map(post => post.slug);
+const projSlugSet = new Set(projDirs);
+for (const post of blogSources) {
+  if (post.data.draft) continue;
+  for (const projectSlug of post.data.projects ?? []) {
+    if (!projSlugSet.has(projectSlug)) {
+      P("P1", `blog ${post.slug}: references unknown project "${projectSlug}"`);
+    }
+  }
+}
 const tagPages = fs.existsSync(path.join(DIST, "tags"))
   ? fs.readdirSync(path.join(DIST, "tags")).filter(d => fs.existsSync(path.join(DIST, "tags", d, "index.html"))) : [];
 const seriesPages = fs.existsSync(path.join(DIST, "series"))
@@ -142,7 +157,7 @@ for (const [route, html] of Object.entries(pageHtml)) {
     checked++;
     const [p, frag] = u.split("#");
     const norm = p.endsWith("/") ? p : p + "/";
-    const isAsset = /\.(png|jpe?g|gif|webp|svg|css|js|ico|xml|txt|woff2?|pdf)$/i.test(p);
+    const isAsset = /\.(png|jpe?g|gif|webp|svg|css|js|ico|xml|xsl|json|txt|woff2?|pdf)$/i.test(p);
     if (isAsset) {
       if (!fs.existsSync(path.join(DIST, p))) { brokenLinks++; P("P2", `${route}: missing asset ${p}`); }
       continue;
@@ -223,9 +238,18 @@ const homeNodes = homeBlocks.flatMap(block => Array.isArray(block?.["@graph"]) ?
 for (const type of ["WebSite", "Person"]) {
   if (!homeNodes.some(node => node?.["@type"] === type)) P("P1", `/: missing ${type} JSON-LD node`);
 }
+for (const d of projPages) {
+  const route = `/projects/${d}/`;
+  const blocks = ldJsonByRoute.get(route) ?? [];
+  if (blocks.length !== 1) {
+    P("P1", `${route}: expected exactly one parseable SoftwareSourceCode JSON-LD block, found ${blocks.length}`);
+  } else if (blocks[0]?.["@type"] !== "SoftwareSourceCode") {
+    P("P1", `${route}: JSON-LD @type is not SoftwareSourceCode`);
+  }
+}
 info.push(`JSON-LD blocks: ${ldJsonCount}, malformed: ${ldJsonMalformed}`);
 
-// ---------- 6. RSS ----------
+// ---------- 6. RSS, search index & llms.txt ----------
 const rss = fs.readFileSync(path.join(DIST, "rss.xml"), "utf8");
 const rssItems = (rss.match(/<item>/g) || []).length;
 const rssBad = [...rss.matchAll(/<link>([^<]+)<\/link>/g)].map(m => m[1])
@@ -235,7 +259,38 @@ for (const slug of blogDirs) {
   if (!rss.includes(`<link>https://imshane.site/blog/${slug}/</link>`)) P("P1", `RSS missing ${slug}`);
 }
 if (rssBad.length) P("P1", `RSS non-blog links: ${rssBad.join(",")}`);
+if (rss.includes("href=\"/rss.xsl\"") && !fs.existsSync(path.join(DIST, "rss.xsl"))) {
+  P("P1", "rss.xml references /rss.xsl but dist/rss.xsl is missing");
+}
 info.push(`RSS items: ${rssItems}`);
+
+const searchIndexPath = path.join(DIST, "search-index.json");
+if (!fs.existsSync(searchIndexPath)) {
+  P("P1", "missing dist/search-index.json");
+} else {
+  try {
+    const searchItems = JSON.parse(fs.readFileSync(searchIndexPath, "utf8"));
+    const searchUrls = new Set(searchItems.map(item => item.url));
+    for (const slug of blogDirs) {
+      if (!searchUrls.has(`/blog/${slug}/`)) P("P1", `search-index.json missing /blog/${slug}/`);
+    }
+    for (const slug of projDirs) {
+      if (!searchUrls.has(`/projects/${slug}/`)) P("P1", `search-index.json missing /projects/${slug}/`);
+    }
+    info.push(`search index items: ${searchItems.length} (${Buffer.byteLength(fs.readFileSync(searchIndexPath))} bytes)`);
+  } catch (error) {
+    P("P1", `malformed search-index.json (${error.message})`);
+  }
+}
+
+const llmsPath = path.join(DIST, "llms.txt");
+if (!fs.existsSync(llmsPath)) {
+  P("P1", "missing dist/llms.txt");
+} else {
+  const llms = fs.readFileSync(llmsPath, "utf8");
+  if (!llms.includes("https://imshane.site/blog/")) P("P1", "llms.txt missing canonical blog links");
+  info.push(`llms.txt bytes: ${Buffer.byteLength(llms)}`);
+}
 
 // ---------- 7. Sitemap ----------
 const sm = fs.readFileSync(path.join(DIST, "sitemap-0.xml"), "utf8");

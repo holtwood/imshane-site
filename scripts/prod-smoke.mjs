@@ -122,7 +122,20 @@ console.log(`Production smoke: ${BASE}`);
 console.log(`Local inventory: ${posts.length} published posts, ${legacyRedirects.length} legacy redirects`);
 
 // 1. Core public endpoints.
-const corePaths = ["/", "/blog/", "/projects/", "/about/", "/tags/", "/rss.xml", "/robots.txt", "/sitemap-index.xml"];
+const corePaths = [
+  "/",
+  "/blog/",
+  "/projects/",
+  "/about/",
+  "/tags/",
+  "/series/",
+  "/rss.xml",
+  "/rss.xsl",
+  "/robots.txt",
+  "/sitemap-index.xml",
+  "/llms.txt",
+  "/search-index.json",
+];
 const coreResponses = new Map();
 for (const pathname of corePaths) {
   coreResponses.set(pathname, await expectStatus(pathname, 200));
@@ -237,6 +250,24 @@ if (home) {
     }
   }
 
+  const localCspPath = path.join(ROOT, "deploy/csp-header.txt");
+  const expectedCsp = fs.existsSync(localCspPath)
+    ? fs.readFileSync(localCspPath, "utf8").trim().replace(/\s+/g, " ")
+    : null;
+  const liveCsp = (home.headers.get("content-security-policy") ?? "").trim().replace(/\s+/g, " ");
+
+  if (expectedCsp && liveCsp) {
+    if (liveCsp === expectedCsp) {
+      ok("CSP header matches local deploy/csp-header.txt");
+    } else if (STRICT_HEADERS) {
+      fail("CSP header matches local deploy/csp-header.txt", "live CSP differs from local deploy/csp-header.txt; merge deploy/imshane.caddy.example and reload Caddy");
+    } else {
+      warn("CSP header drift", "live CSP differs from local deploy/csp-header.txt; remember to merge deploy/imshane.caddy.example and reload Caddy");
+    }
+  } else if (expectedCsp && !liveCsp && !STRICT_HEADERS) {
+    warn("CSP header missing on live host", "merge deploy/imshane.caddy.example and reload Caddy");
+  }
+
   if (STRICT_HEADERS) {
     const homeHeaders = home.headers;
     const hsts = homeHeaders.get("strict-transport-security") ?? "";
@@ -246,7 +277,7 @@ if (home) {
     else fail("X-Content-Type-Options header", "missing nosniff");
     if (homeHeaders.get("referrer-policy")) ok("Referrer-Policy header");
     else fail("Referrer-Policy header", "missing");
-    const csp = (homeHeaders.get("content-security-policy") ?? "").toLowerCase();
+    const csp = liveCsp.toLowerCase();
     if (csp.includes("default-src") && csp.includes("script-src")) ok("Content-Security-Policy header");
     else fail("Content-Security-Policy header", "missing default-src or script-src");
 
