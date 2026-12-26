@@ -8,7 +8,9 @@ import { SITE, HOME, SOCIALS } from "@consts";
 
 const blog = (await getCollection("blog"))
   .filter(post => !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .sort((a, b) =>
+    b.data.date.valueOf() - a.data.date.valueOf() ||
+    a.slug.localeCompare(b.slug))
   .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE);
 
 const projects = (await getCollection("projects"))
@@ -69,7 +71,7 @@ const allwork = (await getCollection("work"))
         <ul class="flex flex-col gap-3">
           {blog.map(post => (
             <li class="flex gap-4 items-baseline">
-              <time class="text-sm text-black/60 dark:text-white/70 shrink-0 w-20">
+              <time datetime={post.data.date.toISOString()} class="text-sm text-black/60 dark:text-white/70 shrink-0 w-20">
                 {formatDateShort(post.data.date)}
               </time>
               <Link href={`/blog/${post.slug}/`} underline={false}>
