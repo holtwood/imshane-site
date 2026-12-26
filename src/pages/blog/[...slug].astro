@@ -99,12 +99,13 @@ const jsonLd = {
 
 const tocHeadings = headings.filter(h => h.depth >= 2 && h.depth <= 3);
 const showToc = tocHeadings.length >= 4 || readingMinutes(post.body ?? "") >= 8;
+const issueURL = `https://github.com/holtwood/imshane-site/issues/new?title=${encodeURIComponent(`讨论：${title}`)}&body=${encodeURIComponent(`文章链接：${canonicalURL.toString()}\n\n`)}`;
 ---
 
 <PageLayout title={title} description={post.data.description} image={coverImage?.src} type="article" publishedTime={date.toISOString()} modifiedTime={updatedDate?.toISOString()}>
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <Container>
-    <div class="animate">
+    <div class="animate" data-no-print>
       <BackToPrev href="/blog/">
         Back to blog
       </BackToPrev>
@@ -164,7 +165,7 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body ?? "") >= 8;
       />
     )}
     {showToc && (
-      <details class="animate toc my-8 text-sm border border-black/10 dark:border-white/15 rounded px-4 py-3">
+      <details class="animate toc my-8 text-sm border border-black/10 dark:border-white/15 rounded px-4 py-3 xl:hidden" data-no-print>
         <summary class="cursor-pointer select-none font-medium text-black/60 dark:text-white/70">
           目录<span class="text-black/60 dark:text-white/70">（{tocHeadings.length}）</span>
         </summary>
@@ -177,9 +178,35 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body ?? "") >= 8;
         </ol>
       </details>
     )}
+    {showToc && (
+      <nav class="toc-sidebar hidden xl:block" aria-label="文章目录" data-no-print>
+        <div class="font-medium text-xs text-black dark:text-white mb-2.5">
+          目录（{tocHeadings.length}）
+        </div>
+        <ol class="space-y-1 border-l border-black/10 dark:border-white/15 pl-3 text-xs">
+          {tocHeadings.map(h => (
+            <li class={h.depth === 3 ? "pl-3" : ""}>
+              <a
+                href={`#${h.slug}`}
+                data-toc-link={h.slug}
+                class="toc-sidebar-link block py-0.5 text-black/65 dark:text-white/70 hover:text-black dark:hover:text-white transition-colors duration-150"
+              >
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
     <article class="animate">
       <Content />
     </article>
+    <div class="animate mt-10 pt-6 border-t border-black/10 dark:border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-black/60 dark:text-white/70" data-no-print>
+      <span>发现疏漏或有不同看法？</span>
+      <Link href={issueURL} external>
+        去 GitHub 提 Issue 讨论 →
+      </Link>
+    </div>
     {series && seriesPosts.length >= 2 && (
       <section class="animate mt-12 rounded border border-black/10 dark:border-white/15 px-4 py-4 text-sm">
         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
@@ -221,7 +248,7 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body ?? "") >= 8;
       </section>
     )}
     {(newer || older) && (
-      <nav class="animate mt-16 pt-8 border-t border-black/10 dark:border-white/15 flex justify-between gap-6 text-sm">
+      <nav class="animate mt-16 pt-8 border-t border-black/10 dark:border-white/15 flex justify-between gap-6 text-sm" data-no-print>
         <div class="min-w-0">
           {newer && (
             <>

@@ -13,10 +13,17 @@ import BackToPrev from "@components/BackToPrev.astro";
       <article class="animate">
         <p>页面不存在或已被移动。</p>
       </article>
-      <div class="animate">
+      <div class="animate flex flex-wrap items-center gap-3">
         <BackToPrev href="/">
           Back to home
         </BackToPrev>
+        <button
+          type="button"
+          data-search-button
+          class="rounded border border-black/15 dark:border-white/20 px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/40 dark:focus-visible:ring-white/40"
+        >
+          搜索站内内容
+        </button>
       </div>
     </div>
   </Container>

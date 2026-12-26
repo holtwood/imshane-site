@@ -238,6 +238,75 @@ dialog#site-search[open] {
   @apply px-4 py-6 text-sm text-center text-black/60 dark:text-white/70;
 }
 
+.toc-sidebar {
+  position: fixed;
+  top: 8rem;
+  left: calc(50% + 22rem);
+  width: 13rem;
+  max-height: calc(100vh - 10rem);
+  overflow-y: auto;
+  z-index: 20;
+}
+
+.toc-sidebar-link[data-active="true"] {
+  @apply text-black dark:text-white font-medium;
+}
+
+.toc-sidebar-link:focus-visible {
+  @apply outline-none ring-2 ring-black/40 dark:ring-white/40 rounded px-1;
+}
+
+@media print {
+  header,
+  footer,
+  #back-to-top,
+  .toc-sidebar,
+  .code-copy-btn,
+  .heading-anchor,
+  dialog,
+  [data-no-print] {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    height: auto !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .js .animate {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  article :is(h2, h3, h4) {
+    break-after: avoid;
+  }
+
+  article pre.astro-code {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    background: #fff !important;
+    border-color: #d6d3d1 !important;
+  }
+
+  .table-wrap {
+    overflow: visible !important;
+    border: 0 !important;
+  }
+
+  tr,
+  figure,
+  img {
+    break-inside: avoid;
+  }
+}
+
 .toc ol {
   counter-reset: toc;
   list-style: none;

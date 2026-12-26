@@ -12,6 +12,8 @@ for (const post of posts)
     tagCount.set(tag, (tagCount.get(tag) ?? 0) + 1);
 
 const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const primaryTags = tags.filter(([, count]) => count >= 2);
+const singleTags = tags.filter(([, count]) => count === 1);
 ---
 
 <PageLayout title="Tags" description="按标签浏览文章。">
@@ -22,17 +24,46 @@ const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCo
           Tags
         </h1>
         <p class="text-sm text-black/60 dark:text-white/70">
-          按标签浏览文章。
+          按标签浏览文章（共 {tags.length} 个标签，其中 {primaryTags.length} 个主题标签含多篇文章）。
         </p>
       </div>
-      <ul class="animate flex flex-col gap-3">
-        {tags.map(([tag, count]) => (
-          <li class="flex items-baseline gap-4">
-            <Link href={`/tags/${tag}/`} underline={false}>{tag}</Link>
-            <span class="text-sm text-black/60 dark:text-white/70">{count}</span>
-          </li>
-        ))}
-      </ul>
+
+      {primaryTags.length > 0 && (
+        <section class="animate space-y-4">
+          <h2 class="font-semibold text-black dark:text-white">
+            主要标签
+          </h2>
+          <ul class="flex flex-wrap gap-2">
+            {primaryTags.map(([tag, count]) => (
+              <li>
+                <Link
+                  href={`/tags/${tag}/`}
+                  underline={false}
+                  class="inline-flex items-baseline gap-1.5 rounded border border-black/15 dark:border-white/20 px-2.5 py-1 text-sm hover:bg-black/5 dark:hover:bg-white/5"
+                >
+                  <span class="text-black dark:text-white">{tag}</span>
+                  <span class="text-xs text-black/60 dark:text-white/70">{count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {singleTags.length > 0 && (
+        <section class="animate space-y-4">
+          <h2 class="font-semibold text-black dark:text-white">
+            其余标签
+          </h2>
+          <ul class="flex flex-wrap gap-x-4 gap-y-2 text-sm text-black/65 dark:text-white/75">
+            {singleTags.map(([tag]) => (
+              <li>
+                <Link href={`/tags/${tag}/`} underline={false}>{tag}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   </Container>
 </PageLayout>

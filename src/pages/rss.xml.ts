@@ -1,5 +1,6 @@
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
+import { sortBlogPostsDesc } from "@lib/content";
 import { SITE, BLOG } from "@consts";
 
 type Context = {
@@ -7,11 +8,9 @@ type Context = {
 }
 
 export async function GET(context: Context) {
-  const blog = (await getCollection("blog"))
-    .filter(post => !post.data.draft)
-    .sort((a, b) =>
-      new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf() ||
-      a.id.localeCompare(b.id));
+  const blog = sortBlogPostsDesc(
+    (await getCollection("blog")).filter(post => !post.data.draft),
+  );
 
   return rss({
     title: `${SITE.TITLE} — ${BLOG.TITLE}`,

@@ -157,14 +157,75 @@ function enhanceArticleImages(): void {
   }
 }
 
+let tocCleanup: (() => void) | null = null;
+
+function initStickyToc(): void {
+  tocCleanup?.();
+  tocCleanup = null;
+
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc-sidebar [data-toc-link]")];
+  if (links.length === 0) return;
+
+  const entries = links
+    .map((link) => {
+      const id = link.dataset.tocLink ?? "";
+      const heading = id ? document.getElementById(id) : null;
+      return heading ? { link, heading } : null;
+    })
+    .filter((item): item is { link: HTMLAnchorElement; heading: HTMLElement } => Boolean(item));
+
+  if (entries.length === 0) return;
+
+  let frameId = 0;
+  const updateActive = () => {
+    frameId = 0;
+    let activeIndex = 0;
+    for (let i = 0; i < entries.length; i++) {
+      if (entries[i].heading.getBoundingClientRect().top <= 130) {
+        activeIndex = i;
+      } else {
+        break;
+      }
+    }
+    entries.forEach(({ link }, index) => {
+      const isActive = index === activeIndex;
+      link.dataset.active = String(isActive);
+      if (isActive) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  };
+
+  const scheduleUpdate = () => {
+    if (frameId === 0) {
+      frameId = window.requestAnimationFrame(updateActive);
+    }
+  };
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate, { passive: true });
+  updateActive();
+
+  tocCleanup = () => {
+    window.removeEventListener("scroll", scheduleUpdate);
+    window.removeEventListener("resize", scheduleUpdate);
+    if (frameId !== 0) window.cancelAnimationFrame(frameId);
+  };
+}
+
 export function initArticleEnhancements(): void {
   const run = () => {
     enhanceCodeBlocks();
     enhanceArticleImages();
+    initStickyToc();
   };
   document.addEventListener("astro:page-load", run);
   document.addEventListener("astro:before-swap", () => {
+    tocCleanup?.();
+    tocCleanup = null;
     const dialog = document.getElementById("image-lightbox") as HTMLDialogElement | null;
-    if (dialog?.open) dialog.close();
+    if (dialog?.open) {
+      activeTrigger = null;
+      dialog.close();
+    }
   });
 }

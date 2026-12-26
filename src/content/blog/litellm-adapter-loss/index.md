@@ -9,7 +9,7 @@ cover: "./cover.png"
 coverAlt: "封面图：为什么拆掉 LiteLLM？条形图对比两条链路：保真度 2.8 对 99.9，缓存命中 7 对 98；经 LiteLLM 字段一致率 2.8%，直连后缓存命中 98–99.8%。"
 tags:
   - "自托管"
-  - "AI 基础设施"
+  - "AI Infra"
   - "LiteLLM"
   - "Claude Code"
 categories: []
