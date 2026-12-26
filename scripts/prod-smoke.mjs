@@ -246,6 +246,9 @@ if (home) {
     else fail("X-Content-Type-Options header", "missing nosniff");
     if (homeHeaders.get("referrer-policy")) ok("Referrer-Policy header");
     else fail("Referrer-Policy header", "missing");
+    const csp = (homeHeaders.get("content-security-policy") ?? "").toLowerCase();
+    if (csp.includes("default-src") && csp.includes("script-src")) ok("Content-Security-Policy header");
+    else fail("Content-Security-Policy header", "missing default-src or script-src");
 
     const immutableAsset = assets.find(asset => asset.startsWith("/_astro/"));
     if (immutableAsset) {
