@@ -5,6 +5,7 @@ description: "torch 归约顺序不是文档承诺而是实测契约；Dekker �
 date: '2026-12-17'
 series: "比赛复盘"
 cover: "./cover.png"
+coverAlt: "封面图：误差一亿分之一，为什么还是错？numpy 与 torch 末端差 8.9e-8，近零元素超差 500 多个。"
 tags:
   - "比赛复盘"
   - "数值计算"

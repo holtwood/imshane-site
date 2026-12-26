@@ -5,6 +5,7 @@ description: "kernel 注入与维度对数正比的空转，判端逐点耗时�
 date: '2026-12-22'
 series: "比赛复盘"
 cover: "./cover.png"
+coverAlt: "封面图：用耗时算出保密形状。散点图被虚线分成两组；5/5 次探测提交全部 Pass，逐 case 标定值 4.6–5.3 ns。"
 tags:
   - "比赛复盘"
   - "逆向思维"

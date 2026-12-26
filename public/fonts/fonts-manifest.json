@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedBy": "scripts/build-fonts.py",
-  "scannedFiles": 90,
+  "scannedFiles": 92,
   "codepoints": [
     "0020",
     "0021",
@@ -115,6 +115,7 @@
     "03B5",
     "03B8",
     "03BA",
+    "03BC",
     "03C3",
     "1D40",
     "2013",
@@ -1364,6 +1365,7 @@
     "7A84",
     "7A97",
     "7ACB",
+    "7AD6",
     "7AD9",
     "7ADE",
     "7ADF",
@@ -1911,41 +1913,41 @@
       "sourceFile": "Code New Roman.otf",
       "sourceVersion": "Version 2.00 November 29, 2014",
       "output": "cnr/cnr-regular.woff2",
-      "sha256": "f679f58512483b6e4bdb30fb2c5f8cc4e63d788b91c5ddf7b912f81f06fec976",
-      "bytes": 17320,
+      "sha256": "d495bd79b2034b0549e795aef48cf6eab2e6d7a7263283ce70589e52696ca02d",
+      "bytes": 17364,
       "glyphCount": 167
     },
     "cnr-bold": {
       "sourceFile": "Code New Roman b.otf",
       "sourceVersion": "Version 1.90 November 29, 2014",
       "output": "cnr/cnr-bold.woff2",
-      "sha256": "4881ef4528ff8e6803359a9b79dfba11d02cfb081f2e184835d8b62dff845a7e",
-      "bytes": 18168,
+      "sha256": "fa5a42686604c307d196f67f4f17e3db4e43e43c860167cc6e43e29d7dfc0b7a",
+      "bytes": 18108,
       "glyphCount": 167
     },
     "cnr-italic": {
       "sourceFile": "Code New Roman i.otf",
       "sourceVersion": "Version 1.86 November 29, 2014",
       "output": "cnr/cnr-italic.woff2",
-      "sha256": "61d1fbcfe8aa8a422cfbafeb6da7cd60fff642e59d06294d7cc20be6e7c75dd6",
-      "bytes": 19544,
+      "sha256": "151a7c5e7a20991a0fe5a930d1ffb874a7035519fc7421fb3ae737cf29f16aa9",
+      "bytes": 19532,
       "glyphCount": 169
     },
     "rhr-regular": {
       "sourceFile": "ResourceHanRoundedCN-Regular.ttf",
       "sourceVersion": "0.990",
       "output": "rhr/rhr-regular.woff2",
-      "sha256": "560a149d119bf18923d10fc34d4a265471a0dd137076d7b65d31188637ce9b24",
-      "bytes": 283452,
-      "glyphCount": 1937
+      "sha256": "bd21ec9afbcbf23d8e363b01874482eb56f2a7c29891fe7dd533f04609604de0",
+      "bytes": 283876,
+      "glyphCount": 1939
     },
     "rhr-bold": {
       "sourceFile": "ResourceHanRoundedCN-Bold.ttf",
       "sourceVersion": "0.990",
       "output": "rhr/rhr-bold.woff2",
-      "sha256": "eacec91719fb37281c4ef4651bec2a308d5af4068a09f03b349793d6debc162e",
-      "bytes": 289708,
-      "glyphCount": 1937
+      "sha256": "3b0a0f3a16b800eededa4af48dc1f582c809464e734dca3bf1f8662b234a1ede",
+      "bytes": 289928,
+      "glyphCount": 1939
     }
   }
 }

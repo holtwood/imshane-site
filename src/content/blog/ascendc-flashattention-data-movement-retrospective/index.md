@@ -5,6 +5,7 @@ description: "15/15 全过、best 35.98；2048/128 抽空 AIV 只快约 2%，fp1
 date: '2026-12-22'
 series: "比赛复盘"
 cover: "./cover.png"
+coverAlt: "封面图：少算了一步，怎么没快多少？只搬数据每轮 2.02 μs，完整计算每轮约 2 μs；单核每轮约搬运 320 KB。"
 tags:
   - "比赛复盘"
   - "NPU"

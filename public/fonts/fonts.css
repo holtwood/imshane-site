@@ -4,7 +4,7 @@
 
 @font-face {
   font-family: "CodeNewRoman";
-  src: local("CodeNewRoman"), local("Code New Roman"), url("/fonts/cnr/cnr-regular.woff2?v=f679f5851248") format("woff2");
+  src: local("CodeNewRoman"), local("Code New Roman"), url("/fonts/cnr/cnr-regular.woff2?v=d495bd79b203") format("woff2");
   font-style: normal;
   font-display: swap;
   font-weight: 400;
@@ -13,7 +13,7 @@
 
 @font-face {
   font-family: "CodeNewRoman";
-  src: local("CodeNewRoman"), local("Code New Roman"), url("/fonts/cnr/cnr-bold.woff2?v=4881ef4528ff") format("woff2");
+  src: local("CodeNewRoman"), local("Code New Roman"), url("/fonts/cnr/cnr-bold.woff2?v=fa5a42686604") format("woff2");
   font-style: normal;
   font-display: swap;
   font-weight: 700;
@@ -22,7 +22,7 @@
 
 @font-face {
   font-family: "CodeNewRoman";
-  src: local("CodeNewRoman"), local("Code New Roman"), url("/fonts/cnr/cnr-italic.woff2?v=61d1fbcfe8aa") format("woff2");
+  src: local("CodeNewRoman"), local("Code New Roman"), url("/fonts/cnr/cnr-italic.woff2?v=151a7c5e7a20") format("woff2");
   font-style: italic;
   font-display: swap;
   font-weight: 400;
@@ -31,7 +31,7 @@
 
 @font-face {
   font-family: "Resource Han Rounded CN";
-  src: local("Resource Han Rounded CN"), local("Resource Han Rounded CN Regular"), url("/fonts/rhr/rhr-regular.woff2?v=560a149d119b") format("woff2");
+  src: local("Resource Han Rounded CN"), local("Resource Han Rounded CN Regular"), url("/fonts/rhr/rhr-regular.woff2?v=bd21ec9afbcb") format("woff2");
   font-style: normal;
   font-display: swap;
   font-weight: 400;
@@ -40,7 +40,7 @@
 
 @font-face {
   font-family: "Resource Han Rounded CN";
-  src: local("Resource Han Rounded CN"), local("Resource Han Rounded CN Bold"), url("/fonts/rhr/rhr-bold.woff2?v=eacec91719fb") format("woff2");
+  src: local("Resource Han Rounded CN"), local("Resource Han Rounded CN Bold"), url("/fonts/rhr/rhr-bold.woff2?v=3b0a0f3a16b8") format("woff2");
   font-style: normal;
   font-display: swap;
   font-weight: 700;

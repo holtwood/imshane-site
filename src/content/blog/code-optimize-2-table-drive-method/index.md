@@ -107,6 +107,3 @@ int main()
 	return 0;
 }
 ```
-参考资源：
-[表驱动优化代码](https://www.smiletoyou.cn/?p=231 "blog")
-https://www.smiletoyou.cn/?p=231

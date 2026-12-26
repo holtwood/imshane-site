@@ -5,6 +5,7 @@ description: "8 个实现、2752 题重算：ERQA Capability 最高 +12.65，cor
 date: '2026-12-22'
 series: "比赛复盘"
 cover: "./cover.png"
+coverAlt: "封面图：底座之外还能捡多少分？8 个实现、2752 道题同口径重算；底座选择带来 7–9 分 Capability 差距，温度后处理在 ERQA 上最高增益 12.65。"
 tags:
   - "比赛复盘"
   - "模型评测"
