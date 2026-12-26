@@ -4,6 +4,7 @@ description: "个人技术网站，将旧 Hugo 博客迁移至 Astro，并整合
 date: "2026-09-17"
 order: 9
 tags: ["Astro", "TypeScript", "Static Site"]
+repoURL: "https://github.com/holtwood/imshane-site"
 ---
 
 个人网站的源码仓库。基于 Astro Nano 修改，Astro + Tailwind + MDX，静态构建产物由 Caddy 直接提供。
