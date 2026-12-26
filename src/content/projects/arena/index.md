@@ -3,6 +3,7 @@ title: "holtwood-arena"
 description: "比赛与 benchmark 归档：CANN Ascend、FlagOS、Kunpeng、Muse，以及公开的 race 性能实验室；私有赛事工作区不因比赛结束自动公开。"
 date: "2026-11-06"
 order: 8
+status: "active"
 tags: ["Competition", "Performance", "CANN", "Kunpeng"]
 repoURL: "https://github.com/holtwood-arena"
 ---

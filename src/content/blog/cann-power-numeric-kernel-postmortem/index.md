@@ -4,6 +4,8 @@ title: "5 道题 0 分，死在同一个地方：昇腾电力专场数值核复�
 description: "5 道数值核全 0 并非同一个 bug：lstsq 输在数据分布，solve 输在 replay 路径，eigh 是 72bit 精度撞 3 秒门，swiglu 用 199 个失配反推 golden；det 成绩也曾被假快污染。"
 date: '2026-12-17'
 series: "比赛复盘"
+projects:
+  - "arena"
 cover: "./cover.png"
 coverAlt: "封面图：5 道题 0 分，同一个死因。示意图中各条路径都被同一道竖线拦下；5 道数值核零分，计时器被骗倍数 2.48x。"
 tags:

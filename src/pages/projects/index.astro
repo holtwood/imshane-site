@@ -3,11 +3,12 @@ import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import Link from "@components/Link.astro";
+import { sortProjects, getProjectStatusLabel } from "@lib/content";
 import { PROJECTS } from "@consts";
 
-const projects = (await getCollection("projects"))
-  .filter(project => !project.data.draft)
-  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+const projects = sortProjects(
+  (await getCollection("projects")).filter(project => !project.data.draft),
+);
 ---
 
 <PageLayout title={PROJECTS.TITLE} description={PROJECTS.DESCRIPTION}>
@@ -22,21 +23,31 @@ const projects = (await getCollection("projects"))
         </p>
       </div>
       <ul class="animate flex flex-col gap-6">
-        {projects.map((project) => (
-          <li class="space-y-1">
-            <Link href={`/projects/${project.id}/`} underline={false}>
-              <span class="font-semibold text-black dark:text-white">{project.data.title}</span>
-            </Link>
-            <p class="text-sm text-black/60 dark:text-white/70">
-              {project.data.description}
-            </p>
-            {project.data.tags.length > 0 && (
+        {projects.map((project) => {
+          const statusLabel = getProjectStatusLabel(project.data.status);
+          return (
+            <li class="space-y-1">
+              <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <Link href={`/projects/${project.id}/`} underline={false}>
+                  <span class="font-semibold text-black dark:text-white">{project.data.title}</span>
+                </Link>
+                {statusLabel && (
+                  <span class="text-xs rounded border border-black/15 dark:border-white/20 px-1.5 py-0.5 text-black/65 dark:text-white/75">
+                    {statusLabel}
+                  </span>
+                )}
+              </div>
               <p class="text-sm text-black/60 dark:text-white/70">
-                {project.data.tags.join(" · ")}
+                {project.data.description}
               </p>
-            )}
-          </li>
-        ))}
+              {project.data.tags.length > 0 && (
+                <p class="text-sm text-black/60 dark:text-white/70">
+                  {project.data.tags.join(" · ")}
+                </p>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   </Container>

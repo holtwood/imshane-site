@@ -4,6 +4,8 @@ title: "误差一亿分之一也算错、修除法越修越错：天梯赛数值
 description: "torch 归约顺序不是文档承诺而是实测契约；Dekker 精确残差把 4096 例探针坏点归零，大商与 0 除数又逼迫守卫演进，最终靠固定数据证书在精度与速度之间分派。"
 date: '2026-12-17'
 series: "比赛复盘"
+projects:
+  - "arena"
 cover: "./cover.png"
 coverAlt: "封面图：误差一亿分之一，为什么还是错？numpy 与 torch 末端差 8.9e-8，近零元素超差 500 多个。"
 tags:

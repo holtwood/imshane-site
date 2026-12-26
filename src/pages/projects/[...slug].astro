@@ -3,7 +3,8 @@ import { type CollectionEntry, getCollection, render } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
-import { readingTime } from "@lib/utils";
+import { readingTime, formatDateShort } from "@lib/utils";
+import { sortBlogPostsDesc, getProjectStatusLabel } from "@lib/content";
 import BackToPrev from "@components/BackToPrev.astro";
 import Link from "@components/Link.astro";
 
@@ -11,18 +12,46 @@ export async function getStaticPaths() {
   const projects = (await getCollection("projects"))
     .filter(post => !post.data.draft)
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const posts = sortBlogPostsDesc(
+    (await getCollection("blog")).filter(post => !post.data.draft),
+  );
   return projects.map((project) => ({
     params: { slug: project.id },
-    props: project,
+    props: {
+      project,
+      relatedPosts: posts.filter(post => (post.data.projects ?? []).includes(project.id)),
+    },
   }));
 }
-type Props = CollectionEntry<"projects">;
+type Props = {
+  project: CollectionEntry<"projects">;
+  relatedPosts: CollectionEntry<"blog">[];
+};
 
-const project = Astro.props;
+const { project, relatedPosts } = Astro.props;
 const { Content } = await render(project);
+const statusLabel = getProjectStatusLabel(project.data.status);
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: project.data.title,
+  description: project.data.description,
+  url: canonicalURL.toString(),
+  ...(project.data.repoURL ? { codeRepository: project.data.repoURL } : {}),
+  datePublished: project.data.date.toISOString(),
+  keywords: project.data.tags,
+  inLanguage: "zh-CN",
+  author: {
+    "@type": "Person",
+    name: "Shane",
+    url: new URL("/about/", Astro.site).toString(),
+  },
+};
 ---
 
 <PageLayout title={project.data.title} description={project.data.description} type="article" publishedTime={project.data.date.toISOString()}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <Container>
     <div class="animate">
       <BackToPrev href="/projects/">
@@ -30,14 +59,22 @@ const { Content } = await render(project);
       </BackToPrev>
     </div>
     <div class="space-y-1 my-10">
-      <div class="animate flex items-center gap-1.5">
-        <div class="text-sm">
+      <div class="animate flex flex-wrap items-center gap-1.5 text-sm">
+        <div>
           <FormattedDate date={project.data.date} />
         </div>
         <span aria-hidden="true">&bull;</span>
-        <div class="text-sm">
+        <div>
           {readingTime(project.body ?? "")}
         </div>
+        {statusLabel && (
+          <>
+            <span aria-hidden="true">&bull;</span>
+            <span class="text-xs rounded border border-black/15 dark:border-white/20 px-1.5 py-0.5 text-black/65 dark:text-white/75">
+              {statusLabel}
+            </span>
+          </>
+        )}
       </div>
       <h1 class="animate text-2xl font-semibold text-black dark:text-white">
         {project.data.title}
@@ -68,5 +105,22 @@ const { Content } = await render(project);
     <article class="animate">
       <Content />
     </article>
+    {relatedPosts.length > 0 && (
+      <section class="animate mt-12 rounded border border-black/10 dark:border-white/15 px-4 py-4 text-sm">
+        <div class="font-medium text-black dark:text-white mb-3">
+          相关文章（{relatedPosts.length}）
+        </div>
+        <ul class="space-y-2">
+          {relatedPosts.map(post => (
+            <li class="flex gap-4 items-baseline">
+              <time datetime={post.data.date.toISOString()} class="text-xs text-black/60 dark:text-white/70 shrink-0 w-20">
+                {formatDateShort(post.data.date)}
+              </time>
+              <Link href={`/blog/${post.id}/`} underline={false}>{post.data.title}</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
   </Container>
 </PageLayout>

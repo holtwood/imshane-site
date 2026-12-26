@@ -4,13 +4,13 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import Link from "@components/Link.astro";
 import { formatDateShort } from "@lib/utils";
+import { sortBlogPostsDesc } from "@lib/content";
 import { BLOG } from "@consts";
 
-const data = (await getCollection("blog"))
-  .filter(post => !post.data.draft)
-  .sort((a, b) =>
-    b.data.date.valueOf() - a.data.date.valueOf() ||
-    a.id.localeCompare(b.id));
+const data = sortBlogPostsDesc(
+  (await getCollection("blog")).filter(post => !post.data.draft),
+);
+const featuredPosts = data.filter(post => post.data.featured);
 
 type Acc = {
   [year: string]: CollectionEntry<"blog">[];
@@ -48,6 +48,30 @@ const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
           </Link>
         </p>
       </div>
+      {featuredPosts.length > 0 && (
+        <section class="animate space-y-4 rounded-lg border border-black/10 dark:border-white/15 px-4 py-4">
+          <h2 class="font-semibold text-black dark:text-white">
+            精选代表作
+          </h2>
+          <ul class="flex flex-col gap-3">
+            {featuredPosts.map((post) => (
+              <li class="space-y-0.5">
+                <div class="flex gap-4 items-baseline">
+                  <time datetime={post.data.date.toISOString()} class="text-sm text-black/60 dark:text-white/70 shrink-0 w-20">
+                    {formatDateShort(post.data.date)}
+                  </time>
+                  <Link href={`/blog/${post.id}/`} underline={false}>
+                    <span class="font-medium text-black dark:text-white">{post.data.title}</span>
+                  </Link>
+                </div>
+                <p class="text-xs text-black/60 dark:text-white/70 pl-24 line-clamp-2">
+                  {post.data.description}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div class="space-y-8">
         {years.map(year => (
           <section class="animate space-y-4">

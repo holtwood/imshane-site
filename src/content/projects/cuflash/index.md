@@ -4,6 +4,7 @@ description: "从零手写的 CUDA FlashAttention 实现：标量内核到 WMMA 
 date: "2026-09-16"
 featured: true
 order: 1
+status: "maintained"
 tags: ["CUDA", "C++", "FlashAttention", "Tensor Core"]
 repoURL: "https://github.com/holtwood-systems/cuflash"
 ---

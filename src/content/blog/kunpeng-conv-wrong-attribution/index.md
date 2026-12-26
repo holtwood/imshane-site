@@ -3,7 +3,10 @@
 title: "提速 2.5 倍，我把原因讲错了：一次归因纠错的完整记录"
 description: "E12 把 ×2.5 提速归因于输出维度向量化；VB 扫描、反汇编与 perf 计数器拆出宽度门槛、向量化维度、展开摊销三层因果链，并标清 x86 边界。"
 date: '2026-12-17'
+featured: true
 series: "优化笔记"
+projects:
+  - "arena"
 cover: "./cover.png"
 coverAlt: "封面图：提速 2.5 倍，我把原因讲错了。单变量扫描显示 VB=4 时崩塌到 12.8 GFLOPS，4 路到 8 路之间有 7.5 倍断崖。"
 tags:

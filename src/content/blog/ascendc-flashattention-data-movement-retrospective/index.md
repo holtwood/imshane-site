@@ -3,7 +3,10 @@
 title: "长例删掉 softmax 也没快：910B 上这套 FlashAttention 慢在数据搬家"
 description: "15/15 全过、best 35.98；2048/128 抽空 AIV 只快约 2%，fp16/D=128 只搬数据要 2.02µs/拍。复盘 20B/评分元素账、跨 launch 假命中、D=256 错值指纹和本地 -14% 变判端净负。"
 date: '2026-12-22'
+featured: true
 series: "比赛复盘"
+projects:
+  - "arena"
 cover: "./cover.png"
 coverAlt: "封面图：少算了一步，怎么没快多少？只搬数据每轮 2.02 μs，完整计算每轮约 2 μs；单核每轮约搬运 320 KB。"
 tags:

@@ -60,6 +60,184 @@ article :is(h2, h3, h4) {
   scroll-margin-top: 6rem;
 }
 
+article :is(h2, h3, h4) .heading-anchor {
+  @apply ml-2 no-underline font-normal text-black/45 dark:text-white/55;
+  @apply opacity-0 transition-opacity duration-150;
+}
+
+article :is(h2, h3, h4) .heading-anchor::before {
+  content: "#";
+}
+
+article :is(h2, h3, h4):hover .heading-anchor,
+article :is(h2, h3, h4) .heading-anchor:focus-visible {
+  @apply opacity-100 text-black dark:text-white;
+}
+
+article :is(h2, h3, h4) .heading-anchor:focus-visible {
+  @apply outline-none ring-2 ring-black/40 dark:ring-white/40 rounded px-0.5;
+}
+
+@media (hover: none) {
+  article :is(h2, h3, h4) .heading-anchor {
+    @apply opacity-70;
+  }
+}
+
+.table-wrap {
+  @apply my-6 w-full overflow-x-auto rounded border border-black/10 dark:border-white/15;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrap:focus-visible {
+  @apply outline-none ring-2 ring-black/40 dark:ring-white/40;
+}
+
+.table-wrap table {
+  @apply my-0 min-w-full border-collapse;
+}
+
+.table-wrap :is(th, td) {
+  @apply px-3 py-2 align-top;
+}
+
+.table-wrap thead th {
+  @apply bg-black/[0.03] dark:bg-white/[0.04] whitespace-nowrap;
+}
+
+/* Shiki dual-theme support matching html.dark */
+article pre.astro-code {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg) !important;
+  @apply border border-black/10 dark:border-white/15 rounded-lg;
+}
+
+article pre.astro-code span {
+  color: var(--shiki-light);
+}
+
+html.dark article pre.astro-code {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+html.dark article pre.astro-code span {
+  color: var(--shiki-dark);
+}
+
+.code-block-wrap {
+  @apply relative my-6;
+}
+
+.code-block-wrap pre.astro-code {
+  @apply my-0 pr-16;
+}
+
+.code-copy-btn {
+  @apply absolute top-2 right-2 z-10 rounded px-2 py-1 text-xs font-sans;
+  @apply border border-black/15 dark:border-white/20;
+  @apply bg-stone-100/95 dark:bg-stone-800/95;
+  @apply text-black/75 dark:text-white/85;
+  @apply hover:bg-stone-200 dark:hover:bg-stone-700 hover:text-black dark:hover:text-white;
+  @apply transition-colors duration-150 cursor-pointer;
+}
+
+.code-copy-btn:focus-visible {
+  @apply outline-none ring-2 ring-black/40 dark:ring-white/40;
+}
+
+.code-copy-btn[data-copied="true"] {
+  @apply border-emerald-700/40 dark:border-emerald-400/40 text-emerald-800 dark:text-emerald-300;
+}
+
+.lightbox-trigger {
+  @apply block mx-auto my-6 p-0 border-0 bg-transparent cursor-zoom-in rounded-lg max-w-full;
+}
+
+.lightbox-trigger:focus-visible {
+  @apply outline-none ring-2 ring-black/40 dark:ring-white/40 ring-offset-2 ring-offset-stone-100 dark:ring-offset-stone-900;
+}
+
+.lightbox-trigger img {
+  @apply m-0 rounded-lg border border-black/10 dark:border-white/15;
+}
+
+dialog.site-dialog {
+  @apply p-0 border-0 bg-transparent max-w-none max-h-none overflow-visible text-inherit;
+}
+
+dialog.site-dialog::backdrop {
+  @apply bg-black/70 backdrop-blur-sm;
+}
+
+dialog#image-lightbox[open] {
+  @apply fixed inset-0 m-auto flex items-center justify-center p-4 sm:p-8;
+}
+
+.lightbox-frame {
+  @apply relative flex flex-col items-center gap-3 max-w-[94vw] max-h-[90vh];
+}
+
+.lightbox-frame img {
+  @apply max-w-full max-h-[78vh] w-auto h-auto rounded-lg bg-stone-100 dark:bg-stone-900 shadow-2xl;
+}
+
+.lightbox-caption {
+  @apply max-w-2xl text-center text-sm text-white/95 bg-black/70 px-3 py-1.5 rounded;
+}
+
+.lightbox-close {
+  @apply self-end rounded px-2.5 py-1 text-xs font-sans cursor-pointer;
+  @apply bg-stone-900/90 text-white border border-white/25 hover:bg-black;
+}
+
+.lightbox-close:focus-visible {
+  @apply outline-none ring-2 ring-white;
+}
+
+dialog#site-search[open] {
+  @apply fixed inset-x-0 top-12 sm:top-20 mx-auto w-[min(92vw,36rem)] p-0;
+}
+
+.search-panel {
+  @apply rounded-lg border border-black/15 dark:border-white/20 shadow-2xl overflow-hidden;
+  @apply bg-stone-100 dark:bg-stone-900 text-black/80 dark:text-white/85;
+}
+
+.search-header {
+  @apply flex items-center gap-2 px-4 py-3 border-b border-black/10 dark:border-white/15;
+}
+
+.search-input {
+  @apply flex-1 bg-transparent text-sm text-black dark:text-white placeholder:text-black/50 dark:placeholder:text-white/50 focus:outline-none;
+}
+
+.search-close {
+  @apply rounded px-2 py-0.5 text-xs border border-black/15 dark:border-white/20;
+  @apply text-black/70 dark:text-white/80 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer;
+}
+
+.search-close:focus-visible {
+  @apply outline-none ring-2 ring-black/40 dark:ring-white/40;
+}
+
+.search-results {
+  @apply list-none m-0 p-0 max-h-[60vh] overflow-y-auto divide-y divide-black/10 dark:divide-white/10;
+}
+
+.search-item {
+  @apply block px-4 py-3 text-sm transition-colors duration-150;
+  @apply hover:bg-black/5 dark:hover:bg-white/5;
+}
+
+.search-item[data-active="true"] {
+  @apply bg-black/5 dark:bg-white/10;
+}
+
+.search-status {
+  @apply px-4 py-6 text-sm text-center text-black/60 dark:text-white/70;
+}
+
 .toc ol {
   counter-reset: toc;
   list-style: none;

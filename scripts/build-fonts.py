@@ -4,6 +4,7 @@ import hashlib
 import html
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -80,18 +81,73 @@ FONTS = [
 ]
 
 
+def extract_markdown_bold_text(raw: str) -> str:
+    """Collect text likely rendered in weight 600/700 from Markdown/MDX sources."""
+    chunks = []
+    body = raw
+    fm_match = re.match(r"^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)", raw)
+    if fm_match:
+        fm = fm_match.group(1)
+        body = raw[fm_match.end():]
+        # Frontmatter fields rendered in headings/bold UI (titles, series, work company).
+        for line in fm.splitlines():
+            if re.match(r"^(?:title|series|company)\s*:", line):
+                chunks.append(line.split(":", 1)[1])
+
+    lines = body.splitlines()
+    in_fence = False
+    for idx, line in enumerate(lines):
+        if re.match(r"^\s*```", line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        # Markdown headings (# .. ######)
+        if re.match(r"^\s*#{1,6}\s+", line):
+            chunks.append(line)
+        # GFM table header row (line directly preceding |---|---| separator)
+        if idx + 1 < len(lines) and re.match(r"^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?\s*$", lines[idx + 1]):
+            chunks.append(line)
+
+    # Inline emphasis/bold and HTML bold/heading/header tags
+    for pattern in (
+        r"\*\*([\s\S]+?)\*\*",
+        r"__([\s\S]+?)__",
+        r"<(?:h[1-6]|strong|b|th|dt)\b[^>]*>([\s\S]*?)</(?:h[1-6]|strong|b|th|dt)>",
+    ):
+        for match in re.finditer(pattern, body, flags=re.IGNORECASE):
+            chunks.append(match.group(1))
+
+    return "\n".join(chunks)
+
+
+def add_chars(target: set[int], text: str) -> None:
+    for ch in text:
+        cp = ord(ch)
+        if cp >= 0x20 and cp != 0x7F:
+            target.add(cp)
+
+
 def scan_codepoints():
-    chars = set(range(0x20, 0x7F))
+    all_chars = set(range(0x20, 0x7F))
+    bold_chars = set(range(0x20, 0x7F))
+    add_chars(all_chars, EXTRA_TEXT)
+    add_chars(bold_chars, EXTRA_TEXT)
+
     files = []
     for pattern in SCAN_PATTERNS:
         files.extend(ROOT.glob(pattern))
-    for file_path in sorted(set(files)):
-        text = html.unescape(file_path.read_text(encoding="utf-8", errors="ignore"))
-        for ch in text + EXTRA_TEXT:
-            cp = ord(ch)
-            if cp >= 0x20 and cp != 0x7F:
-                chars.add(cp)
-    return sorted(chars), len(set(files))
+    unique_files = sorted(set(files))
+    for file_path in unique_files:
+        raw = file_path.read_text(encoding="utf-8", errors="ignore")
+        text = html.unescape(raw)
+        add_chars(all_chars, text)
+        if file_path.suffix in {".md", ".mdx"}:
+            add_chars(bold_chars, html.unescape(extract_markdown_bold_text(raw)))
+        else:
+            # UI templates & scripts are small; include all their glyphs in bold subset.
+            add_chars(bold_chars, text)
+    return sorted(all_chars), sorted(bold_chars), len(unique_files)
 
 
 def font_source_dirs():
@@ -157,7 +213,7 @@ def build():
     except ImportError:
         raise SystemExit("fontTools and brotli are required: python3 -m pip install --user fonttools brotli")
 
-    codepoints, scanned_files = scan_codepoints()
+    codepoints, bold_codepoints, scanned_files = scan_codepoints()
     union_available = set()
     source_data = {}
     for spec in FONTS:
@@ -179,7 +235,8 @@ def build():
     font_infos = {}
     for spec in FONTS:
         source, available = source_data[spec["key"]]
-        wanted = sorted(set(codepoints) & available)
+        target_pool = bold_codepoints if spec["key"] == "rhr-bold" else codepoints
+        wanted = sorted(set(target_pool) & available)
         options = subset.Options()
         options.flavor = "woff2"
         options.name_IDs = ["*"]
@@ -215,17 +272,18 @@ def build():
     write_css(ordered_infos)
 
     manifest = {
-        "version": 1,
+        "version": 2,
         "generatedBy": "scripts/build-fonts.py",
         "scannedFiles": scanned_files,
         "codepoints": [hex_cp(cp) for cp in codepoints],
+        "boldCodepoints": [hex_cp(cp) for cp in bold_codepoints],
         "uncoveredCodepoints": [hex_cp(cp) for cp in uncovered],
         "fonts": font_infos,
     }
     MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     total = sum(info["bytes"] for info in font_infos.values())
-    print(f"scanned {scanned_files} files; {len(codepoints)} codepoints")
+    print(f"scanned {scanned_files} files; {len(codepoints)} regular / {len(bold_codepoints)} bold codepoints")
     print(f"wrote {len(font_infos)} font files, {total / 1024:.1f} KiB total")
     if uncovered:
         sample = "".join(chr(cp) for cp in uncovered[:20])
@@ -236,12 +294,18 @@ def check():
     if not MANIFEST.exists():
         raise SystemExit("missing public/fonts/fonts-manifest.json; run pnpm fonts")
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    codepoints, _ = scan_codepoints()
+    codepoints, bold_codepoints, _ = scan_codepoints()
     known = {int(cp, 16) for cp in manifest.get("codepoints", [])}
     missing_from_manifest = [cp for cp in codepoints if cp not in known]
     if missing_from_manifest:
         sample = "".join(chr(cp) for cp in missing_from_manifest[:40])
         raise SystemExit(f"font manifest is stale for {len(missing_from_manifest)} codepoints: {sample}; run pnpm fonts")
+
+    known_bold = {int(cp, 16) for cp in manifest.get("boldCodepoints", manifest.get("codepoints", []))}
+    missing_bold = [cp for cp in bold_codepoints if cp not in known_bold]
+    if missing_bold:
+        sample = "".join(chr(cp) for cp in missing_bold[:40])
+        raise SystemExit(f"font manifest is stale for {len(missing_bold)} bold codepoints: {sample}; run pnpm fonts")
 
     bad = []
     css_path = PUBLIC_FONTS / "fonts.css"

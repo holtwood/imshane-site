@@ -85,6 +85,9 @@ const { title, description, image = "/og-default.png", type = "website", publish
 
 <script>
   import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
+  import { initArticleEnhancements } from "@lib/article-enhance";
+  import { initSiteSearch } from "@lib/site-search";
+
   document.addEventListener("astro:before-swap", (e) =>
     [
       ...(e as TransitionBeforeSwapEvent).newDocument.head.querySelectorAll(
@@ -92,6 +95,9 @@ const { title, description, image = "/og-default.png", type = "website", publish
       ),
     ].forEach((link) => link.remove())
   );
+
+  initArticleEnhancements();
+  initSiteSearch();
 </script>
 
 <script is:inline>

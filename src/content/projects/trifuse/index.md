@@ -3,6 +3,7 @@ title: "trifuse"
 description: "面向 Transformer 推理的可验证 Triton 融合算子：RMSNorm+RoPE、Gated MLP 与 FlashAttention 前向，经 torch.library 注册并附差分测试与 benchmark。"
 date: "2026-09-16"
 order: 4
+status: "maintained"
 tags: ["Triton", "Python", "GPU Ops"]
 repoURL: "https://github.com/holtwood-systems/trifuse"
 ---

@@ -4,17 +4,21 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import Link from "@components/Link.astro";
-import { readingTime, readingMinutes } from "@lib/utils";
+import { readingTime, readingMinutes, formatDateShort } from "@lib/utils";
+import { sortBlogPostsDesc, getRelatedPosts } from "@lib/content";
 import BackToPrev from "@components/BackToPrev.astro";
 import { getImage, Picture } from "astro:assets";
 import { SITE } from "@consts";
 
 export async function getStaticPaths() {
-  const posts = (await getCollection("blog"))
-    .filter(post => !post.data.draft)
-    .sort((a, b) =>
-      b.data.date.valueOf() - a.data.date.valueOf() ||
-      a.id.localeCompare(b.id));
+  const posts = sortBlogPostsDesc(
+    (await getCollection("blog")).filter(post => !post.data.draft),
+  );
+  const projectMap = new Map(
+    (await getCollection("projects"))
+      .filter(project => !project.data.draft)
+      .map(project => [project.id, project]),
+  );
   const bySeries = new Map<string, CollectionEntry<"blog">[]>();
   for (const post of posts) {
     const series = post.data.series?.trim();
@@ -31,14 +35,22 @@ export async function getStaticPaths() {
 
   return posts.map((post, i) => {
     const seriesName = post.data.series?.trim() ?? "";
-    const seriesPosts = seriesName ? (bySeries.get(seriesName) ?? []) : [];
+    const seriesList = seriesName ? (bySeries.get(seriesName) ?? []) : [];
+    const seriesPosts = seriesList.length >= 2 ? seriesList : [];
+    const seriesIds = new Set(seriesPosts.map(item => item.id));
+    const relatedPosts = getRelatedPosts(post, posts, seriesIds, 3);
+    const linkedProjects = (post.data.projects ?? [])
+      .map(slug => projectMap.get(slug))
+      .filter((item): item is CollectionEntry<"projects"> => Boolean(item));
     return {
       params: { slug: post.id },
       props: {
         post,
         newer: posts[i - 1] ?? null,
         older: posts[i + 1] ?? null,
-        seriesPosts: seriesPosts.length >= 2 ? seriesPosts : [],
+        seriesPosts,
+        relatedPosts,
+        linkedProjects,
       },
     };
   });
@@ -48,9 +60,11 @@ type Props = {
   newer: CollectionEntry<"blog"> | null;
   older: CollectionEntry<"blog"> | null;
   seriesPosts: CollectionEntry<"blog">[];
+  relatedPosts: CollectionEntry<"blog">[];
+  linkedProjects: CollectionEntry<"projects">[];
 };
 
-const { post, newer, older, seriesPosts } = Astro.props;
+const { post, newer, older, seriesPosts, relatedPosts, linkedProjects } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, date, updatedDate, tags, categories, series, cover, coverAlt } = post.data;
 const seriesIndex = seriesPosts.findIndex(item => item.id === post.id);
@@ -114,10 +128,15 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body ?? "") >= 8;
       <h1 class="animate text-2xl font-semibold text-black dark:text-white">
         {title}
       </h1>
-      {(series || categories.length > 0 || tags.length > 0) && (
+      {(series || linkedProjects.length > 0 || categories.length > 0 || tags.length > 0) && (
         <div class="animate flex flex-wrap gap-x-4 text-sm text-black/60 dark:text-white/70">
           {series && (
             <span>系列：<Link href={`/series/${series}/`} underline={false}>{series}</Link></span>
+          )}
+          {linkedProjects.length > 0 && (
+            <span>项目：{linkedProjects.map((project, i) => (
+              <>{i > 0 && " · "}<Link href={`/projects/${project.id}/`} underline={false}>{project.data.title}</Link></>
+            ))}</span>
           )}
           {categories.length > 0 && (
             <span>分类：{categories.join(" · ")}</span>
@@ -182,6 +201,23 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body ?? "") >= 8;
             </li>
           ))}
         </ol>
+      </section>
+    )}
+    {relatedPosts.length > 0 && (
+      <section class="animate mt-12 rounded border border-black/10 dark:border-white/15 px-4 py-4 text-sm">
+        <div class="font-medium text-black dark:text-white mb-3">
+          相关文章
+        </div>
+        <ul class="space-y-2">
+          {relatedPosts.map(item => (
+            <li class="flex gap-4 items-baseline">
+              <time datetime={item.data.date.toISOString()} class="text-xs text-black/60 dark:text-white/70 shrink-0 w-20">
+                {formatDateShort(item.data.date)}
+              </time>
+              <Link href={`/blog/${item.id}/`} underline={false}>{item.data.title}</Link>
+            </li>
+          ))}
+        </ul>
       </section>
     )}
     {(newer || older) && (

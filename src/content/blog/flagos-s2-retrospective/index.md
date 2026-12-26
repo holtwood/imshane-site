@@ -3,7 +3,10 @@
 title: "FlagOS S2 完整复盘：先找对路径，吞吐才翻倍"
 description: "模型、参数、评测脚本全锁死的国产卡推理优化：天数卡吞吐 +214% 的决策链，七芯片算子题第 5 名，以及「结论必须和瓶颈位置一起成立」的评测纪律。"
 date: '2026-12-16'
+featured: true
 series: "比赛复盘"
+projects:
+  - "arena"
 cover: "./cover.png"
 coverAlt: "封面图：先找对路径，吞吐才翻倍。折线显示 16k 与 4k 场景逐级提升，天数 16k 提升 239%，SGLang 算子题锁榜第 5 名。"
 tags:

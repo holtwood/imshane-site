@@ -3,6 +3,7 @@ title: "cuda-foundations"
 description: "系统性 CUDA 算子工程学习路径：从 SGEMM 优化阶梯到可复用 kernel 库、进阶 HPC 模式与轻量推理组件，四个模块含完整测试与文档。"
 date: "2026-09-16"
 order: 5
+status: "maintained"
 tags: ["CUDA", "C++", "SGEMM", "HPC"]
 repoURL: "https://github.com/holtwood-systems/cuda-foundations"
 ---

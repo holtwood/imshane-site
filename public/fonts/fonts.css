@@ -31,7 +31,7 @@
 
 @font-face {
   font-family: "Resource Han Rounded CN";
-  src: local("Resource Han Rounded CN"), local("Resource Han Rounded CN Regular"), url("/fonts/rhr/rhr-regular.woff2?v=bd21ec9afbcb") format("woff2");
+  src: local("Resource Han Rounded CN"), local("Resource Han Rounded CN Regular"), url("/fonts/rhr/rhr-regular.woff2?v=5bba61e32dc2") format("woff2");
   font-style: normal;
   font-display: swap;
   font-weight: 400;
@@ -40,7 +40,7 @@
 
 @font-face {
   font-family: "Resource Han Rounded CN";
-  src: local("Resource Han Rounded CN"), local("Resource Han Rounded CN Bold"), url("/fonts/rhr/rhr-bold.woff2?v=3b0a0f3a16b8") format("woff2");
+  src: local("Resource Han Rounded CN"), local("Resource Han Rounded CN Bold"), url("/fonts/rhr/rhr-bold.woff2?v=4c47821009b9") format("woff2");
   font-style: normal;
   font-display: swap;
   font-weight: 700;

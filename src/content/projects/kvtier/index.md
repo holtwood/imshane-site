@@ -3,6 +3,7 @@ title: "kvtier"
 description: "LLM 推理 KV Cache 分层研究：L1 GPU HBM / L2 host DRAM / L3 storage，围绕 SGLang HiCache 与 vLLM offloading 做可审计复现与上游贡献。"
 date: "2026-11-06"
 order: 6
+status: "active"
 tags: ["KV Cache", "SGLang", "vLLM", "Systems"]
 repoURL: "https://github.com/holtwood-systems/kvtier"
 ---

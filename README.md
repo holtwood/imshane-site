@@ -44,16 +44,16 @@ pnpm generate:url-map
 
 ## 内容结构
 
-- `src/content/blog/`：博客文章；`date` 是首次发布日期，发布后不再改动。实质修订（更正事实、补证据、改结论）时把 `updatedDate` 设为修订日期，页面会显示「更新于」并写入 sitemap `lastmod`；错字、标点等无实质变化的修订不需要更新
-- `src/content/projects/`：项目页，`featured` 和 `order` 控制首页展示与排序
-- `src/pages/`：路由页面
+- `src/content/blog/`：博客文章；`date` 是首次发布日期，发布后不再改动。实质修订（更正事实、补证据、改结论）时把 `updatedDate` 设为修订日期，页面会显示「更新于」并写入 sitemap `lastmod`；错字、标点等无实质变化的修订不需要更新。`featured` 标记代表作，`projects` 可按 slug 双向关联项目页
+- `src/content/projects/`：项目页，`featured` 和 `order` 控制首页展示与排序，`status` 标示维护状态（`active` / `maintained` / `archived`）
+- `src/pages/`：路由页面（含静态 `/search-index.json`、`/llms.txt` 与 `/rss.xml`）
 - `scripts/`：迁移、QA、smoke 和截图脚本
 - `old-url-map.csv`：旧博客 URL 到新 URL 的映射
 
 
 ## 字体
 
-`public/fonts/fonts.css` 当前使用 5 个按站内文本生成的自托管 woff2 子集（Code New Roman regular/bold/italic，Resource Han Rounded CN regular/bold）。生成结果、字符覆盖和 hash 记录在 `public/fonts/fonts-manifest.json`，许可证与来源在 `public/fonts/FONT-LICENSES.txt`。
+`public/fonts/fonts.css` 当前使用 5 个按站内文本生成的自托管 woff2 子集（Code New Roman regular/bold/italic，Resource Han Rounded CN regular/bold，其中中文 bold 仅按标题、加粗、表头与界面文本独立子集化）。生成结果、字符覆盖和 hash 记录在 `public/fonts/fonts-manifest.json`，许可证与来源在 `public/fonts/FONT-LICENSES.txt`。
 
 原始字体文件体积较大，不直接提交到仓库。`pnpm fonts` 依赖 Python 的 `fonttools`/`brotli`，并按以下顺序查找源字体：`FONT_SOURCE_DIR`、`scripts/font-sources/`、`~/.local/share/fonts/`。Resource Han Rounded CN 0.990 可从上游 release 的 CN/TTF 包取得；Code New Roman 需要 regular/bold/italic 三个原始 OTF。新增文章或界面文字后 `pnpm qa` 会校验字符覆盖；如果 manifest 过期，先运行 `pnpm fonts`。
 

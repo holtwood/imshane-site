@@ -3,6 +3,7 @@
 title: "逐字段比对只剩 2.8%：我为什么拆掉 LiteLLM"
 description: "同一请求双链路回放字段一致率 99.9% vs 2.8%；64 字符截断打散缓存，enabled 分支把 max 压成 high。复盘证据链、上游修复边界与直连决策。"
 date: '2026-10-12'
+featured: true
 series: "自托管实战笔记"
 cover: "./cover.png"
 coverAlt: "封面图：为什么拆掉 LiteLLM？条形图对比两条链路：保真度 2.8 对 99.9，缓存命中 7 对 98；经 LiteLLM 字段一致率 2.8%，直连后缓存命中 98–99.8%。"

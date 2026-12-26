@@ -62,7 +62,7 @@ imshane.site {
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
-		Content-Security-Policy "default-src 'none'; script-src 'self' https://stats.imshane.site 'sha256-i4ZwE/IUXASXu0mO2Jj+JRUbNeMiWxKHCUQ5HGd8gek=' 'sha256-iCMffLRNdjzoXettoh5lFJbv9yTina6N3svkTHoYJZI=' 'sha256-jlh3Z7NSNiaGgMz/AYl3fe12VVY0lkLIDTasn8Mb100='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://stats.imshane.site; font-src 'self'; connect-src 'self' https://stats.imshane.site; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'"
+		Content-Security-Policy "default-src 'none'; script-src 'self' https://stats.imshane.site 'sha256-i4ZwE/IUXASXu0mO2Jj+JRUbNeMiWxKHCUQ5HGd8gek=' 'sha256-iCMffLRNdjzoXettoh5lFJbv9yTina6N3svkTHoYJZI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://stats.imshane.site; font-src 'self'; connect-src 'self' https://stats.imshane.site; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'"
 		Strict-Transport-Security "max-age=31536000"
 		-Server
 	}
@@ -77,7 +77,7 @@ imshane.site {
 			X-Content-Type-Options "nosniff"
 			Referrer-Policy "strict-origin-when-cross-origin"
 			Permissions-Policy "camera=(), microphone=(), geolocation=()"
-			Content-Security-Policy "default-src 'none'; script-src 'self' https://stats.imshane.site 'sha256-i4ZwE/IUXASXu0mO2Jj+JRUbNeMiWxKHCUQ5HGd8gek=' 'sha256-iCMffLRNdjzoXettoh5lFJbv9yTina6N3svkTHoYJZI=' 'sha256-jlh3Z7NSNiaGgMz/AYl3fe12VVY0lkLIDTasn8Mb100='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://stats.imshane.site; font-src 'self'; connect-src 'self' https://stats.imshane.site; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'"
+			Content-Security-Policy "default-src 'none'; script-src 'self' https://stats.imshane.site 'sha256-i4ZwE/IUXASXu0mO2Jj+JRUbNeMiWxKHCUQ5HGd8gek=' 'sha256-iCMffLRNdjzoXettoh5lFJbv9yTina6N3svkTHoYJZI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://stats.imshane.site; font-src 'self'; connect-src 'self' https://stats.imshane.site; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; frame-src 'none'"
 			Strict-Transport-Security "max-age=31536000"
 			-Server
 		}

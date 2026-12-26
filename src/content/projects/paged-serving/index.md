@@ -4,6 +4,7 @@ description: "Rust 实现的 LLM Serving 控制面：Paged KV 调度、continuou
 date: "2026-09-16"
 featured: true
 order: 3
+status: "maintained"
 tags: ["Rust", "LLM Serving", "Systems"]
 repoURL: "https://github.com/holtwood-systems/paged-serving"
 ---

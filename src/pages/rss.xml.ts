@@ -17,6 +17,7 @@ export async function GET(context: Context) {
     title: `${SITE.TITLE} — ${BLOG.TITLE}`,
     description: BLOG.DESCRIPTION,
     site: context.site,
+    stylesheet: "/rss.xsl",
     items: blog.map((item) => ({
       title: item.data.title,
       description: item.data.description,
