@@ -3,6 +3,7 @@
 // 安全扫描 / 身份审计 / 外部运行时资源。只读 dist/ 与源码。
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import matter from "gray-matter";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -154,10 +155,17 @@ info.push(`links checked: ${checked}, broken links: ${brokenLinks}, broken ancho
 
 // Self-hosted font references must resolve.
 const fontCss = fs.readFileSync(path.join(ROOT, "public/fonts/fonts.css"), "utf8");
-const fontUrls = [...fontCss.matchAll(/url\("(\/fonts\/[^"]+)"\)/g)].map(m => m[1]);
+const fontUrls = [...fontCss.matchAll(/url\("(\/fonts\/[^"]+)"\)/g)].map(m => m[1].split("?")[0]);
 const missingFonts = [...new Set(fontUrls)].filter(u => !fs.existsSync(path.join(ROOT, "public", u.replace(/^\//, ""))));
 if (missingFonts.length) P("P1", `missing font files: ${missingFonts.slice(0, 5).join(", ")}`);
 info.push(`font files referenced: ${new Set(fontUrls).size}, missing: ${missingFonts.length}`);
+
+try {
+  execFileSync("python3", [path.join(ROOT, "scripts/build-fonts.py"), "--check"], { stdio: "pipe" });
+} catch (error) {
+  const detail = String(error.stderr || error.message).trim().split(/\r?\n/).pop();
+  P("P1", `font subset check failed: ${detail}`);
+}
 
 // ---------- 5. SEO ----------
 let seoErr = 0;
@@ -231,13 +239,32 @@ for (const slug of order) {
   lastIdx = idx;
 }
 const homeHtml = pageHtml["/"];
-const featuredShown = ["cuflash", "tiny-llm", "paged-serving"].filter(s => homeHtml.includes(`/projects/${s}/`)).length;
-const nonFeaturedShown = ["trifuse", "cuda-foundations", "cloud-bench", "/projects/site/"].filter(s => homeHtml.includes(`/projects/${s}/`)).length;
-if (featuredShown !== 3) P("P1", `homepage featured != 3 (${featuredShown})`);
-if (nonFeaturedShown !== 0) P("P1", `homepage shows non-featured project`);
-const siteHtml = fs.readFileSync(path.join(DIST, "projects", "site", "index.html"), "utf8");
-if (/href="[^"]*github\.com[^"]*imshane/i.test(siteHtml)) P("P1", "site project shows repoURL");
-if (/demo/i.test(siteHtml.match(/<nav[\s\S]*?<\/nav>/)?.[0] || "")) P("P1", "site project shows demoURL");
+const constsSource = fs.readFileSync(path.join(ROOT, "src/consts.ts"), "utf8");
+const homeProjectLimit = Number(constsSource.match(/NUM_PROJECTS_ON_HOMEPAGE:\s*(\d+)/)?.[1] ?? 3);
+const expectedHomeProjects = projSources
+  .filter(project => project.data.featured)
+  .slice(0, homeProjectLimit)
+  .map(project => project.slug);
+const missingHomeProjects = expectedHomeProjects.filter(slug => !homeHtml.includes(`/projects/${slug}/`));
+const unexpectedHomeProjects = projSources
+  .map(project => project.slug)
+  .filter(slug => !expectedHomeProjects.includes(slug) && homeHtml.includes(`/projects/${slug}/`));
+if (expectedHomeProjects.length === 0) P("P1", "no featured projects configured");
+for (const slug of missingHomeProjects) P("P1", `homepage missing featured project: ${slug}`);
+for (const slug of unexpectedHomeProjects) P("P1", `homepage shows non-featured or over-limit project: ${slug}`);
+info.push(`homepage featured projects: ${expectedHomeProjects.length}, unexpected: ${unexpectedHomeProjects.length}`);
+
+for (const project of projSources) {
+  const projectHtmlPath = path.join(DIST, "projects", project.slug, "index.html");
+  if (!fs.existsSync(projectHtmlPath)) continue;
+  const projectHtml = fs.readFileSync(projectHtmlPath, "utf8");
+  if (project.data.repoURL && !projectHtml.includes(`href="${project.data.repoURL}"`)) {
+    P("P1", `${project.slug}: repoURL not rendered`);
+  }
+  if (project.data.demoURL && !projectHtml.includes(`href="${project.data.demoURL}"`)) {
+    P("P1", `${project.slug}: demoURL not rendered`);
+  }
+}
 
 // ---------- 11. Secret scan ----------
 const secretPatterns = [

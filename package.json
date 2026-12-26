@@ -20,6 +20,10 @@
     "redirects": "node scripts/generate-legacy-redirects.mjs",
     "qa": "node scripts/qa.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "prod:smoke": "node scripts/prod-smoke.mjs",
+    "og": "node scripts/generate-og-default.mjs",
+    "fonts": "python3 scripts/build-fonts.py",
+    "fonts:check": "python3 scripts/build-fonts.py --check",
     "shots": "node scripts/shots.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
@@ -38,7 +42,7 @@
     "eslint": "^8.57.0",
     "eslint-plugin-astro": "^0.32.0",
     "eslint-plugin-jsx-a11y": "^6.8.0",
-    "sharp": "^0.33.3",
+    "sharp": "0.35.6",
     "tailwind-merge": "^2.2.2",
     "tailwindcss": "^3.4.1",
     "typescript": "^5.4.2"

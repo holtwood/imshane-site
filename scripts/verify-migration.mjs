@@ -103,8 +103,14 @@ if (R.warnings.length) { console.log("\n== WARNINGS =="); R.warnings.forEach(w =
 console.log("\n== CATEGORY STATS ==", JSON.stringify(catCount));
 console.log("== TAG STATS ==", JSON.stringify(Object.fromEntries(Object.entries(tagCount).sort((a, b) => b[1] - a[1]))));
 console.log("\n== URL MAP CSV ==\nold_url,new_url,title (rows: " + mapRows.length + ")");
-fs.writeFileSync(path.join(ROOT, "old-url-map.csv"),
-  "old_url,new_url,title\n" + urlMapText + "\n");
-console.log("old-url-map.csv rewritten");
+const expectedUrlMap = "old_url,new_url,title\n" + urlMapText + "\n";
+const urlMapPath = path.join(ROOT, "old-url-map.csv");
+const actualUrlMap = fs.existsSync(urlMapPath) ? fs.readFileSync(urlMapPath, "utf8") : null;
+if (actualUrlMap === expectedUrlMap) {
+  console.log("PASS  old-url-map.csv matches migration source");
+} else {
+  console.log(`FAIL  old-url-map.csv ${actualUrlMap === null ? "is missing" : "differs from migration source"}`);
+  process.exitCode = 1;
+}
 
-process.exitCode = R.checks.some(c => !c.pass) ? 1 : 0;
+if (R.checks.some(c => !c.pass)) process.exitCode = 1;
