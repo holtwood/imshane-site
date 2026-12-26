@@ -236,7 +236,7 @@ echo "==> Generating release manifest outside public site/ root & atomically swi
 ssh "$SSH_HOST" "set -euo pipefail
   cd '${REMOTE_SITE}/releases/${RELEASE_ID}'
   test -f index.html
-  find . -type f | sort | xargs sha256sum > '${REMOTE_BASE}/release-manifest-${RELEASE_ID}.txt'
+  find . -type f -print0 | sort -z | xargs -0 sha256sum > '${REMOTE_BASE}/release-manifest-${RELEASE_ID}.txt'
   ln -sfn 'releases/${RELEASE_ID}' '${REMOTE_SITE}/current.new'
   mv -T '${REMOTE_SITE}/current.new' '${REMOTE_SITE}/current'
   CURRENT_TARGET=\$(readlink '${REMOTE_SITE}/current')
