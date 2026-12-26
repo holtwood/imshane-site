@@ -70,7 +70,7 @@ for (const { from, to } of legacyRows) {
   const f = path.join(DIST, from.replace(/^\//, ""), "index.html");
   if (!fs.existsSync(f)) { P("P1", `legacy redirect missing: ${from}`); continue; }
   const html = fs.readFileSync(f, "utf8");
-  if (!html.includes(to) || !html.includes('name="robots" content="noindex"')) {
+  if (!html.includes(to) || !html.includes("name=\"robots\" content=\"noindex\"")) {
     P("P2", `legacy redirect content mismatch: ${from} -> ${to}`);
   } else {
     legacyOk++;
@@ -173,11 +173,11 @@ for (const [route, html] of Object.entries(pageHtml)) {
   if (route.startsWith("/post/")) continue;
   // 搜索引擎站长验证文件（public/ 下的裸 html）不是内容页，跳过 SEO/h1 检查。
   if (/^\/(?:baidu_verify_|google)[^/]*$/.test(route)) continue;
-  const need = ["<title>", 'name="description"', 'name="author"', 'rel="canonical"', 'property="og:title"', 'property="og:description"', 'property="og:url"', 'property="og:image"', 'property="og:image:alt"', 'property="og:site_name"'];
+  const need = ["<title>", "name=\"description\"", "name=\"author\"", "rel=\"canonical\"", "property=\"og:title\"", "property=\"og:description\"", "property=\"og:url\"", "property=\"og:image\"", "property=\"og:image:alt\"", "property=\"og:site_name\""];
   for (const n of need) if (!html.includes(n)) { seoErr++; P("P2", `${route}: missing ${n}`); }
   const h1Count = (html.match(/<h1[ >]/g) || []).length;
   if (h1Count !== 1) { seoErr++; P("P1", `${route}: expected exactly one h1, found ${h1Count}`); }
-  if (route === "/404" && !html.includes('name="robots" content="noindex"')) {
+  if (route === "/404" && !html.includes("name=\"robots\" content=\"noindex\"")) {
     seoErr++; P("P2", "/404: missing noindex");
   }
   const head = html.slice(0, html.indexOf("</head>"));
@@ -210,7 +210,7 @@ info.push(`sitemap urls: ${smUrls}`);
 let tocCount = 0;
 for (const d of blogPages) {
   const html = fs.readFileSync(path.join(DIST, "blog", d, "index.html"), "utf8");
-  if (html.includes('class="animate toc')) tocCount++;
+  if (html.includes("class=\"animate toc")) tocCount++;
 }
 info.push(`posts with TOC: ${tocCount}`);
 // tags bidirectional: article tags link /tags/x/ exists; tag page lists same count
@@ -292,7 +292,7 @@ for (const f of scanTargets) {
 // contextual password/token/secret: flag only obvious assignments
 for (const f of scanTargets) {
   const t = fs.readFileSync(f, "utf8");
-  for (const m of t.matchAll(/(password|token|secret|api[_-]?key)\s*[:=]\s*["']?([A-Za-z0-9_\-]{16,})/gi)) {
+  for (const m of t.matchAll(/(password|token|secret|api[_-]?key)\s*[:=]\s*["']?([A-Za-z0-9_-]{16,})/gi)) {
     secretHits++; P("P0", `${path.relative(ROOT, f)}: possible credential assignment "${m[1]}=…" (value not printed)`);
   }
 }

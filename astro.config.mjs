@@ -5,7 +5,9 @@ import matter from "gray-matter";
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import tailwind from "@astrojs/tailwind";
+import { unified } from "@astrojs/markdown-remark";
+import Slugger from "github-slugger";
+import { visit } from "unist-util-visit";
 
 function toIsoDate(value) {
   const date = value instanceof Date ? value : new Date(value);
@@ -30,6 +32,30 @@ function loadBlogLastmod() {
   return result;
 }
 
+// @astrojs/markdown-remark 7 dropped the single-trailing-"-" strip that
+// v6 applied to github-slugger output (e.g. "区分string与char *" used to
+// yield "#区分string与char"). Its rehypeHeadingIds keeps a pre-existing id,
+// so set one here only when the computed slug would end in "-".
+function rehypeStripTrailingSlugDash() {
+  const rawNodeTypes = new Set(["text", "raw", "mdxTextExpression"]);
+  return (tree) => {
+    const slugger = new Slugger();
+    visit(tree, "element", (node) => {
+      if (!/^h[1-6]$/.test(node.tagName)) return;
+      if (typeof node.properties?.id === "string") return;
+      let text = "";
+      visit(node, (child) => {
+        if (child.type === "raw" && /^\n?<.*>\n?$/.test(child.value)) return;
+        if (rawNodeTypes.has(child.type) && "value" in child) text += child.value;
+      });
+      const slug = slugger.slug(text);
+      if (slug.endsWith("-")) {
+        node.properties = { ...node.properties, id: slug.slice(0, -1) };
+      }
+    });
+  };
+}
+
 const blogLastmod = loadBlogLastmod();
 
 function loadLegacyRedirects() {
@@ -48,6 +74,17 @@ function loadLegacyRedirects() {
 export default defineConfig({
   site: "https://imshane.site",
   trailingSlash: "always",
+  compressHTML: true,
+  vite: {
+    build: {
+      cssMinify: "esbuild",
+    },
+  },
+  markdown: {
+    processor: unified({
+      rehypePlugins: [rehypeStripTrailingSlugDash],
+    }),
+  },
   redirects: loadLegacyRedirects(),
   integrations: [
     mdx(),
@@ -58,6 +95,5 @@ export default defineConfig({
         return lastmod ? { ...item, lastmod } : item;
       },
     }),
-    tailwind(),
   ],
 });

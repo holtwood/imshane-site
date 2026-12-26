@@ -1,5 +1,5 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
+import { type CollectionEntry, getCollection, render } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
@@ -13,7 +13,7 @@ export async function getStaticPaths() {
     .filter(post => !post.data.draft)
     .sort((a, b) =>
       b.data.date.valueOf() - a.data.date.valueOf() ||
-      a.slug.localeCompare(b.slug));
+      a.id.localeCompare(b.id));
   const bySeries = new Map<string, CollectionEntry<"blog">[]>();
   for (const post of posts) {
     const series = post.data.series?.trim();
@@ -25,14 +25,14 @@ export async function getStaticPaths() {
   for (const list of bySeries.values()) {
     list.sort((a, b) =>
       a.data.date.valueOf() - b.data.date.valueOf() ||
-      a.slug.localeCompare(b.slug));
+      a.id.localeCompare(b.id));
   }
 
   return posts.map((post, i) => {
     const seriesName = post.data.series?.trim() ?? "";
     const seriesPosts = seriesName ? (bySeries.get(seriesName) ?? []) : [];
     return {
-      params: { slug: post.slug },
+      params: { slug: post.id },
       props: {
         post,
         newer: posts[i - 1] ?? null,
@@ -50,15 +50,15 @@ type Props = {
 };
 
 const { post, newer, older, seriesPosts } = Astro.props;
-const { Content, headings } = await post.render();
+const { Content, headings } = await render(post);
 const { title, date, updatedDate, tags, categories, series, cover, coverAlt } = post.data;
-const seriesIndex = seriesPosts.findIndex(item => item.slug === post.slug);
+const seriesIndex = seriesPosts.findIndex(item => item.id === post.id);
 const coverImage = cover
   ? await getImage({ src: cover, width: 1200, format: "jpg", quality: 90 })
   : null;
 
 const tocHeadings = headings.filter(h => h.depth >= 2 && h.depth <= 3);
-const showToc = tocHeadings.length >= 4 || readingMinutes(post.body) >= 8;
+const showToc = tocHeadings.length >= 4 || readingMinutes(post.body ?? "") >= 8;
 ---
 
 <PageLayout title={title} description={post.data.description} image={coverImage?.src} type="article" publishedTime={date.toISOString()} modifiedTime={updatedDate?.toISOString()}>
@@ -73,7 +73,7 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body) >= 8;
         <FormattedDate date={date} />
         <span aria-hidden="true">&bull;</span>
         <div>
-          {readingTime(post.body)}
+          {readingTime(post.body ?? "")}
         </div>
         {updatedDate && (
           <>
@@ -146,11 +146,11 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body) >= 8;
         </div>
         <ol class="space-y-1.5 list-decimal list-inside">
           {seriesPosts.map(item => (
-            <li class={item.slug === post.slug ? "font-medium text-black dark:text-white" : "text-black/70 dark:text-white/70"}>
-              {item.slug === post.slug ? (
+            <li class={item.id === post.id ? "font-medium text-black dark:text-white" : "text-black/70 dark:text-white/70"}>
+              {item.id === post.id ? (
                 <span>{item.data.title}（当前）</span>
               ) : (
-                <Link href={`/blog/${item.slug}/`} underline={false}>{item.data.title}</Link>
+                <Link href={`/blog/${item.id}/`} underline={false}>{item.data.title}</Link>
               )}
             </li>
           ))}
@@ -163,7 +163,7 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body) >= 8;
           {newer && (
             <>
               <div class="text-black/60 dark:text-white/70 mb-1">← 较新文章</div>
-              <Link href={`/blog/${newer.slug}/`} underline={false}>{newer.data.title}</Link>
+              <Link href={`/blog/${newer.id}/`} underline={false}>{newer.data.title}</Link>
             </>
           )}
         </div>
@@ -171,7 +171,7 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body) >= 8;
           {older && (
             <>
               <div class="text-black/60 dark:text-white/70 mb-1">较旧文章 →</div>
-              <Link href={`/blog/${older.slug}/`} underline={false}>{older.data.title}</Link>
+              <Link href={`/blog/${older.id}/`} underline={false}>{older.data.title}</Link>
             </>
           )}
         </div>

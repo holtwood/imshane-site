@@ -81,7 +81,7 @@ for (const file of files) {
 const expected = files.length;
 const sourceSlugs = mapRows.map(r => r.newUrl.slice("/blog/".length, -1));
 const oldUrls = mapRows.map(r => r.oldUrl), newUrls = mapRows.map(r => r.newUrl);
-const urlMapText = mapRows.map(r => `${r.oldUrl},${r.newUrl},"${String(r.title).replace(/"/g, '""')}"`).join("\n");
+const urlMapText = mapRows.map(r => `${r.oldUrl},${r.newUrl},"${String(r.title).replace(/"/g, "\"\"")}"`).join("\n");
 
 ok("legacy source count > 0", expected > 0, `${expected}`);
 ok("dst contains every source post", sourceSlugs.every(s => fs.existsSync(path.join(DST, s, "index.md"))), `${sourceSlugs.length} slugs`);

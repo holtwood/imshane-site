@@ -4,3 +4,8 @@ allowBuilds:
 onlyBuiltDependencies:
   - esbuild
   - sharp
+overrides:
+  "@astrojs/markdown-satteri": "0.5.0"
+  "@typescript-eslint/scope-manager": "8.76.0"
+  "@typescript-eslint/types": "8.76.0"
+  "@typescript-eslint/visitor-keys": "8.76.0"

@@ -55,7 +55,7 @@ await missingPage.close();
 // The meta-refresh fallback must still point at the canonical new URL.
 const legacyResp = await ctx.request.get(base + "/post/2016/07/01/my-first-blog/");
 const legacyHtml = await legacyResp.text();
-if (legacyResp.status() !== 200 || !legacyHtml.includes('http-equiv="refresh"') || !legacyHtml.includes("/blog/my-first-blog/")) {
+if (legacyResp.status() !== 200 || !legacyHtml.includes("http-equiv=\"refresh\"") || !legacyHtml.includes("/blog/my-first-blog/")) {
   console.log(`  legacy redirect fallback failed: status=${legacyResp.status()}`);
   process.exitCode = 1;
 }

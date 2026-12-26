@@ -15,13 +15,21 @@ updates:
           - "@astrojs/*"
           - "tailwindcss"
           - "@tailwindcss/*"
+          - "postcss"
+          - "autoprefixer"
       lint:
         patterns:
           - "eslint"
+          - "@eslint/*"
           - "eslint-plugin-*"
+          - "typescript-eslint"
           - "@typescript-eslint/*"
+          - "globals"
       tooling:
         patterns:
           - "playwright"
           - "typescript"
           - "gray-matter"
+          - "github-slugger"
+          - "unist-util-visit"
+          - "esbuild"

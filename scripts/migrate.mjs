@@ -247,7 +247,7 @@ function buildUrlMap(files) {
     const rawSlug = String(fm.slug ?? "").trim();
     const newSlug = SLUG_OVERRIDES[file] ?? normalizeSlug(rawSlug);
     const date = String(fm.date).slice(0, 10);
-    rows.push(`${legacyPostUrl(new Date(date), rawSlug)},/blog/${newSlug}/,"${String(fm.title).replace(/"/g, '""')}"`);
+    rows.push(`${legacyPostUrl(new Date(date), rawSlug)},/blog/${newSlug}/,"${String(fm.title).replace(/"/g, "\"\"")}"`);
   }
   return rows.join("\n") + "\n";
 }
@@ -317,7 +317,7 @@ async function main() {
     writeReport(files);
   }
   console.log(JSON.stringify({ total: files.length, ...stats, images: `${stats.images.length} downloaded`, missing: stats.missingAssets.length }, null, 0)
-    .replace(/"(images|missingAssets|normalizations|autoDescriptions|errors)":\[[^\]]*\]/g, '"$1":[...]'));
+    .replace(/"(images|missingAssets|normalizations|autoDescriptions|errors)":\[[^\]]*\]/g, "\"$1\":[...]"));
 }
 
 main();

@@ -16,7 +16,7 @@ export async function getStaticPaths() {
         .filter(post => post.data.tags?.includes(tag))
         .sort((a, b) =>
           b.data.date.valueOf() - a.data.date.valueOf() ||
-          a.slug.localeCompare(b.slug)),
+          a.id.localeCompare(b.id)),
     },
   }));
 }
@@ -45,7 +45,7 @@ const { tag, posts } = Astro.props;
             <time datetime={post.data.date.toISOString()} class="text-sm text-black/60 dark:text-white/70 shrink-0 w-20">
               {formatDateShort(post.data.date)}
             </time>
-            <Link href={`/blog/${post.slug}/`} underline={false}>
+            <Link href={`/blog/${post.id}/`} underline={false}>
               {post.data.title}
             </Link>
           </li>

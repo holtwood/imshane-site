@@ -24,7 +24,7 @@ const projects = (await getCollection("projects"))
       <ul class="animate flex flex-col gap-6">
         {projects.map((project) => (
           <li class="space-y-1">
-            <Link href={`/projects/${project.slug}/`} underline={false}>
+            <Link href={`/projects/${project.id}/`} underline={false}>
               <span class="font-semibold text-black dark:text-white">{project.data.title}</span>
             </Link>
             <p class="text-sm text-black/60 dark:text-white/70">

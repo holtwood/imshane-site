@@ -6,7 +6,7 @@
 
 ## 本地开发
 
-要求 Node.js 20.11+，仓库通过 `packageManager` 固定 pnpm 版本。
+要求 Node.js 22.23.4+，仓库通过 `packageManager` 固定 pnpm 版本。
 
 ```bash
 corepack enable
