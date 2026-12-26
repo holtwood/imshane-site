@@ -141,8 +141,8 @@ for (const p of pages) {
   await page.close();
 }
 
-// 2. Dark mode WCAG 2.1 AA axe audit
-const darkCtx = await createContext({ colorScheme: "dark" });
+// 2. Dark mode WCAG 2.1 AA axe audit (wide viewport so sticky TOC is also audited)
+const darkCtx = await createContext({ colorScheme: "dark", viewport: { width: 1440, height: 900 } });
 for (const p of darkAxePages) {
   const page = await darkCtx.newPage();
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
@@ -175,7 +175,36 @@ for (const p of mobileOverflowPages) {
 }
 await mobileCtx.close();
 
-// 4. Interactive checks: table wrap, heading anchors, code copy, image lightbox, site search
+// 4. Interactive checks: wide desktop sticky TOC, table wrap, heading anchors, code copy, image lightbox, site search
+{
+  const wideCtx = await createContext({ viewport: { width: 1440, height: 900 } });
+  const page = await wideCtx.newPage();
+  attachListeners(page, "interactive:wide-toc");
+  await page.goto(base + "/blog/ascendc-flashattention-data-movement-retrospective/", { waitUntil: "networkidle" });
+
+  const tocLayout = await page.evaluate(() => {
+    const toc = document.querySelector(".toc-sidebar");
+    const article = document.querySelector("article");
+    if (!toc || !article) return null;
+    const tocRect = toc.getBoundingClientRect();
+    const articleRect = article.getBoundingClientRect();
+    const activeCount = toc.querySelectorAll("[data-toc-link][data-active='true']").length;
+    return {
+      visible: tocRect.width > 0 && tocRect.height > 0,
+      nonOverlapping: tocRect.left > articleRect.right,
+      activeCount,
+    };
+  });
+  if (!tocLayout || !tocLayout.visible || !tocLayout.nonOverlapping || tocLayout.activeCount !== 1) {
+    functionalErr++;
+    console.log(`  sticky TOC check failed: ${JSON.stringify(tocLayout)}`);
+  }
+  const wideAxe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  axeViolations.push(...wideAxe.violations.map(v => ({ page: "wide:toc", ...v })));
+  await page.close();
+  await wideCtx.close();
+}
+
 {
   const page = await lightCtx.newPage();
   attachListeners(page, "interactive:article");
@@ -199,8 +228,10 @@ await mobileCtx.close();
     console.log("  expected .code-copy-btn on code blocks");
   } else {
     await copyBtn.click();
-    const text = (await copyBtn.textContent())?.trim();
-    if (text !== "已复制" && text !== "复制失败") {
+    try {
+      await page.locator(".code-copy-btn", { hasText: /已复制|复制失败/ }).first().waitFor({ timeout: 3000 });
+    } catch {
+      const text = (await copyBtn.textContent())?.trim();
       functionalErr++;
       console.log(`  unexpected copy button state: ${text}`);
     }
@@ -251,6 +282,20 @@ await mobileCtx.close();
   if ((await page.locator("#site-search[open]").count()) !== 0) {
     functionalErr++;
     console.log("  expected #site-search dialog to close on Escape");
+  }
+  await page.close();
+}
+
+{
+  const page = await lightCtx.newPage();
+  attachListeners(page, "interactive:404-search");
+  await page.goto(base + "/404", { waitUntil: "networkidle" });
+  await page.locator("main [data-search-button]").click();
+  await page.locator("#site-search[open]").waitFor({ state: "visible" });
+  await page.keyboard.press("Escape");
+  if ((await page.locator("#site-search[open]").count()) !== 0) {
+    functionalErr++;
+    console.log("  expected #site-search opened from /404 to close on Escape");
   }
   await page.close();
 }

@@ -21,6 +21,7 @@ pnpm links:external # 按需检查 dist 中的外部链接（report-only）
 pnpm og         # 重新生成默认社交分享图
 pnpm fonts      # 重新生成自托管字体子集
 pnpm fonts:check # 校验字体 manifest 与内容字符覆盖
+pnpm new:post   # 脚手架创建新文章草稿（src/content/blog/<slug>/index.md）
 pnpm shots      # Playwright 截图
 ```
 

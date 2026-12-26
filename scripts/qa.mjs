@@ -50,12 +50,45 @@ const projSources = readCollectionEntries(SRCPROJ)
   .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99) || a.slug.localeCompare(b.slug));
 const projDirs = projSources.map(post => post.slug);
 const projSlugSet = new Set(projDirs);
+const seenTagLower = new Map();
 for (const post of blogSources) {
   if (post.data.draft) continue;
+  if (!String(post.data.title ?? "").trim()) P("P1", `blog ${post.slug}: missing title`);
+  if (!String(post.data.description ?? "").trim()) P("P1", `blog ${post.slug}: missing description`);
+  if (post.data.cover && !String(post.data.coverAlt ?? "").trim()) {
+    P("P1", `blog ${post.slug}: has cover but missing coverAlt`);
+  }
+  if (post.data.updatedDate) {
+    const pub = new Date(post.data.date).valueOf();
+    const upd = new Date(post.data.updatedDate).valueOf();
+    if (!Number.isNaN(pub) && !Number.isNaN(upd) && upd < pub) {
+      P("P1", `blog ${post.slug}: updatedDate precedes date`);
+    }
+  }
   for (const projectSlug of post.data.projects ?? []) {
     if (!projSlugSet.has(projectSlug)) {
       P("P1", `blog ${post.slug}: references unknown project "${projectSlug}"`);
     }
+  }
+  for (const tag of post.data.tags ?? []) {
+    const key = String(tag).trim().toLowerCase();
+    const prev = seenTagLower.get(key);
+    if (prev && prev !== tag) {
+      P("P1", `blog ${post.slug}: tag "${tag}" collides with "${prev}" (case/whitespace duplicate)`);
+    } else if (key) {
+      seenTagLower.set(key, tag);
+    }
+  }
+}
+
+const seenProjectOrders = new Map();
+for (const project of projSources) {
+  if (!String(project.data.title ?? "").trim()) P("P1", `project ${project.slug}: missing title`);
+  if (!String(project.data.description ?? "").trim()) P("P1", `project ${project.slug}: missing description`);
+  if (typeof project.data.order === "number") {
+    const prev = seenProjectOrders.get(project.data.order);
+    if (prev) P("P2", `project ${project.slug}: duplicate order ${project.data.order} (also used by ${prev})`);
+    else seenProjectOrders.set(project.data.order, project.slug);
   }
 }
 const tagPages = fs.existsSync(path.join(DIST, "tags"))

@@ -26,6 +26,7 @@
     "og": "node scripts/generate-og-default.mjs",
     "fonts": "python3 scripts/build-fonts.py",
     "fonts:check": "python3 scripts/build-fonts.py --check",
+    "new:post": "node scripts/new-post.mjs",
     "shots": "node scripts/shots.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
