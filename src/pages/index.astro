@@ -21,9 +21,29 @@ const projects = (await getCollection("projects"))
 const allwork = (await getCollection("work"))
   .sort((a, b) => b.data.startYear - a.data.startYear)
   .slice(0, SITE.NUM_WORKS_ON_HOMEPAGE);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: SITE.TITLE,
+      alternateName: SITE.SEO_NAME,
+      url: new URL("/", Astro.site).toString(),
+      description: HOME.DESCRIPTION,
+      inLanguage: "zh-CN",
+    },
+    {
+      "@type": "Person",
+      name: "Shane",
+      url: new URL("/about/", Astro.site).toString(),
+    },
+  ],
+};
 ---
 
 <PageLayout description={HOME.DESCRIPTION}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <Container>
     <h1 class="animate font-semibold text-black dark:text-white">
       Hi, I'm Shane 👋

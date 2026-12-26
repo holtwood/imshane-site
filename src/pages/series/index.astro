@@ -1,0 +1,61 @@
+---
+import { type CollectionEntry, getCollection } from "astro:content";
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import Link from "@components/Link.astro";
+import { formatDate } from "@lib/utils";
+
+const posts = (await getCollection("blog")).filter(post => !post.data.draft);
+const bySeries = new Map<string, CollectionEntry<"blog">[]>();
+for (const post of posts) {
+  const series = post.data.series?.trim();
+  if (!series) continue;
+  const list = bySeries.get(series) ?? [];
+  list.push(post);
+  bySeries.set(series, list);
+}
+
+const seriesList = [...bySeries.entries()].map(([name, list]) => {
+  const ordered = [...list].sort((a, b) =>
+    a.data.date.valueOf() - b.data.date.valueOf() ||
+    a.id.localeCompare(b.id));
+  return {
+    name,
+    count: ordered.length,
+    oldest: ordered[0].data.date,
+    newest: ordered[ordered.length - 1].data.date,
+  };
+}).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+---
+
+<PageLayout title="系列" description="按系列浏览文章。">
+  <Container>
+    <div class="space-y-10">
+      <div class="animate space-y-2">
+        <h1 class="font-semibold text-black dark:text-white">
+          系列
+        </h1>
+        <p class="text-sm text-black/60 dark:text-white/70">
+          按系列浏览文章。
+        </p>
+      </div>
+      <ul class="animate flex flex-col gap-3">
+        {seriesList.map(({ name, count, oldest, newest }) => (
+          <li class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <Link href={`/series/${name}/`} underline={false}>{name}</Link>
+            <span class="text-sm text-black/60 dark:text-white/70">{count} 篇</span>
+            <span class="text-sm text-black/60 dark:text-white/70">
+              <time datetime={oldest.toISOString()}>{formatDate(oldest)}</time>
+              {oldest.valueOf() !== newest.valueOf() && (
+                <>
+                  {" — "}
+                  <time datetime={newest.toISOString()}>{formatDate(newest)}</time>
+                </>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Container>
+</PageLayout>

@@ -38,9 +38,13 @@ const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
         <p class="text-sm text-black/60 dark:text-white/70">
           Writing about software, systems and things I learn.
         </p>
-        <p class="text-sm">
+        <p class="flex items-center gap-x-2 text-sm">
           <Link href="/tags/" underline={false}>
             <span class="text-black/60 dark:text-white/70">Tags →</span>
+          </Link>
+          <span aria-hidden="true" class="text-black/40 dark:text-white/40">·</span>
+          <Link href="/series/" underline={false}>
+            <span class="text-black/60 dark:text-white/70">系列 →</span>
           </Link>
         </p>
       </div>

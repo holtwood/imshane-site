@@ -7,6 +7,7 @@ import Link from "@components/Link.astro";
 import { readingTime, readingMinutes } from "@lib/utils";
 import BackToPrev from "@components/BackToPrev.astro";
 import { getImage, Picture } from "astro:assets";
+import { SITE } from "@consts";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog"))
@@ -56,12 +57,38 @@ const seriesIndex = seriesPosts.findIndex(item => item.id === post.id);
 const coverImage = cover
   ? await getImage({ src: cover, width: 1200, format: "jpg", quality: 90 })
   : null;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: title,
+  description: post.data.description,
+  datePublished: date.toISOString(),
+  dateModified: (updatedDate ?? date).toISOString(),
+  author: {
+    "@type": "Person",
+    name: "Shane",
+    url: new URL("/about/", Astro.site).toString(),
+  },
+  image: new URL(coverImage?.src ?? "/og-default.png", Astro.site).toString(),
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": canonicalURL.toString(),
+  },
+  inLanguage: "zh-CN",
+  isPartOf: {
+    "@type": "Blog",
+    name: SITE.TITLE,
+    url: new URL("/blog/", Astro.site).toString(),
+  },
+};
 
 const tocHeadings = headings.filter(h => h.depth >= 2 && h.depth <= 3);
 const showToc = tocHeadings.length >= 4 || readingMinutes(post.body ?? "") >= 8;
 ---
 
 <PageLayout title={title} description={post.data.description} image={coverImage?.src} type="article" publishedTime={date.toISOString()} modifiedTime={updatedDate?.toISOString()}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <Container>
     <div class="animate">
       <BackToPrev href="/blog/">
@@ -90,7 +117,7 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body ?? "") >= 8;
       {(series || categories.length > 0 || tags.length > 0) && (
         <div class="animate flex flex-wrap gap-x-4 text-sm text-black/60 dark:text-white/70">
           {series && (
-            <span>系列：{series}</span>
+            <span>系列：<Link href={`/series/${series}/`} underline={false}>{series}</Link></span>
           )}
           {categories.length > 0 && (
             <span>分类：{categories.join(" · ")}</span>
@@ -138,7 +165,7 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body ?? "") >= 8;
       <section class="animate mt-12 rounded border border-black/10 dark:border-white/15 px-4 py-4 text-sm">
         <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
           <div class="font-medium text-black dark:text-white">
-            系列：{series}
+            <Link href={`/series/${series}/`} underline={false}>系列：{series}</Link>
           </div>
           <div class="text-xs text-black/60 dark:text-white/70">
             第 {seriesIndex + 1} / {seriesPosts.length} 篇

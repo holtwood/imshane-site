@@ -28,7 +28,7 @@ type Props = {
 const { tag, posts } = Astro.props;
 ---
 
-<PageLayout title={`${tag}`} description={`标记为 ${tag} 的文章。`}>
+<PageLayout title={`${tag}`} description={`标记为 ${tag} 的文章。`} noindex={posts.length === 1}>
   <Container>
     <div class="space-y-10">
       <div class="animate space-y-2">

@@ -1,0 +1,59 @@
+---
+import { type CollectionEntry, getCollection } from "astro:content";
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import FormattedDate from "@components/FormattedDate.astro";
+import Link from "@components/Link.astro";
+
+export async function getStaticPaths() {
+  const posts = (await getCollection("blog")).filter(post => !post.data.draft);
+  const seriesNames = [...new Set(posts.flatMap((post) => {
+    const series = post.data.series?.trim();
+    return series ? [series] : [];
+  }))];
+  return seriesNames.map(series => ({
+    params: { series },
+    props: {
+      series,
+      posts: posts
+        .filter(post => post.data.series?.trim() === series)
+        .sort((a, b) =>
+          a.data.date.valueOf() - b.data.date.valueOf() ||
+          a.id.localeCompare(b.id)),
+    },
+  }));
+}
+type Props = {
+  series: string;
+  posts: CollectionEntry<"blog">[];
+};
+
+const { series, posts } = Astro.props;
+---
+
+<PageLayout title={series} description={`系列「${series}」的文章。`}>
+  <Container>
+    <div class="space-y-10">
+      <div class="animate space-y-2">
+        <h1 class="font-semibold text-black dark:text-white">
+          {series}
+        </h1>
+        <p class="text-sm text-black/60 dark:text-white/70">
+          {posts.length} 篇文章 · <Link href="/series/" underline={false}>全部系列</Link>
+        </p>
+      </div>
+      <ul class="animate flex flex-col gap-3">
+        {posts.map((post) => (
+          <li class="flex gap-4 items-baseline">
+            <div class="text-sm text-black/60 dark:text-white/70 shrink-0 w-28">
+              <FormattedDate date={post.data.date} />
+            </div>
+            <Link href={`/blog/${post.id}/`} underline={false}>
+              {post.data.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Container>
+</PageLayout>

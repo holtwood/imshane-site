@@ -45,6 +45,8 @@ const projSources = fs.readdirSync(SRCPROJ)
 const projDirs = projSources.map(post => post.slug);
 const tagPages = fs.existsSync(path.join(DIST, "tags"))
   ? fs.readdirSync(path.join(DIST, "tags")).filter(d => fs.existsSync(path.join(DIST, "tags", d, "index.html"))) : [];
+const seriesPages = fs.existsSync(path.join(DIST, "series"))
+  ? fs.readdirSync(path.join(DIST, "series")).filter(d => fs.existsSync(path.join(DIST, "series", d, "index.html"))) : [];
 const blogPages = fs.existsSync(path.join(DIST, "blog"))
   ? fs.readdirSync(path.join(DIST, "blog")).filter(d => fs.existsSync(path.join(DIST, "blog", d, "index.html"))) : [];
 const projPages = fs.existsSync(path.join(DIST, "projects"))
@@ -54,6 +56,7 @@ info.push(`routes total: ${routes.length}`);
 info.push(`blog src/dst: ${blogDirs.length}/${blogPages.length}`);
 info.push(`projects src/dst: ${projDirs.length}/${projPages.length}`);
 info.push(`tag pages: ${tagPages.length}`);
+info.push(`series pages: ${seriesPages.length}`);
 
 // ---------- 2b. Legacy URL redirects ----------
 const legacyLines = fs.readFileSync(path.join(ROOT, "old-url-map.csv"), "utf8")
@@ -103,7 +106,7 @@ if (!fs.existsSync(caddyPath)) {
   for (const line of actualCaddy) if (!expectedCaddy.has(line)) P("P1", `Caddy redirects stale: ${line}`);
 }
 
-const must = ["/", "/blog/", "/tags/", "/projects/", "/about/", "/404"];
+const must = ["/", "/blog/", "/tags/", "/series/", "/projects/", "/about/", "/404"];
 for (const m of must) if (!routes.includes(m)) P("P1", `missing route ${m}`);
 for (const r of routes) {
   if (r.startsWith("/work")) P("P1", `forbidden route ${r}`);
@@ -187,6 +190,41 @@ for (const [route, html] of Object.entries(pageHtml)) {
 }
 info.push(`SEO field errors: ${seoErr}`);
 
+// ---------- 5b. JSON-LD ----------
+let ldJsonCount = 0, ldJsonMalformed = 0;
+const ldJsonByRoute = new Map();
+for (const [route, html] of Object.entries(pageHtml)) {
+  const blocks = [];
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const type = match[1].match(/\btype\s*=\s*["']([^"']+)["']/i)?.[1]?.trim().toLowerCase();
+    if (type !== "application/ld+json") continue;
+    ldJsonCount++;
+    try {
+      blocks.push(JSON.parse(match[2]));
+    } catch (error) {
+      ldJsonMalformed++;
+      P("P1", `${route}: malformed JSON-LD (${error.message})`);
+    }
+  }
+  ldJsonByRoute.set(route, blocks);
+}
+if (ldJsonCount === 0) P("P1", "no JSON-LD blocks found");
+for (const d of blogPages) {
+  const route = `/blog/${d}/`;
+  const blocks = ldJsonByRoute.get(route) ?? [];
+  if (blocks.length !== 1) {
+    P("P1", `${route}: expected exactly one parseable BlogPosting JSON-LD block, found ${blocks.length}`);
+  } else if (blocks[0]?.["@type"] !== "BlogPosting") {
+    P("P1", `${route}: JSON-LD @type is not BlogPosting`);
+  }
+}
+const homeBlocks = ldJsonByRoute.get("/") ?? [];
+const homeNodes = homeBlocks.flatMap(block => Array.isArray(block?.["@graph"]) ? block["@graph"] : [block]);
+for (const type of ["WebSite", "Person"]) {
+  if (!homeNodes.some(node => node?.["@type"] === type)) P("P1", `/: missing ${type} JSON-LD node`);
+}
+info.push(`JSON-LD blocks: ${ldJsonCount}, malformed: ${ldJsonMalformed}`);
+
 // ---------- 6. RSS ----------
 const rss = fs.readFileSync(path.join(DIST, "rss.xml"), "utf8");
 const rssItems = (rss.match(/<item>/g) || []).length;
@@ -219,14 +257,46 @@ for (const { data } of blogSources) {
   if (data.draft) continue;
   for (const t of data.tags || []) tagCountsSrc[t] = (tagCountsSrc[t] || 0) + 1;
 }
+const sitemapPathnames = new Set([...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => {
+  try {
+    return decodeURIComponent(new URL(match[1]).pathname);
+  } catch {
+    return match[1];
+  }
+}));
+if (!sitemapPathnames.has("/tags/")) P("P1", "sitemap missing /tags/ index");
 for (const [t, n] of Object.entries(tagCountsSrc)) {
   const f = path.join(DIST, "tags", t, "index.html");
   if (!fs.existsSync(f)) { P("P1", `missing tag page ${t}`); continue; }
   const html = fs.readFileSync(f, "utf8");
   const li = (html.match(/<li class="flex gap-4 items-baseline">/g) || []).length;
   if (li !== n) P("P2", `tag ${t}: src ${n} posts vs page ${li} rows`);
+  const hasNoindex = html.includes("name=\"robots\" content=\"noindex\"");
+  if (n === 1 && !hasNoindex) P("P1", `tag ${t}: single-post page missing noindex`);
+  if (n > 1 && hasNoindex) P("P1", `tag ${t}: multi-post page unexpectedly noindex`);
+  if (n === 1 && sitemapPathnames.has(`/tags/${t}/`)) P("P1", `tag ${t}: single-post page still in sitemap`);
+  if (n > 1 && !sitemapPathnames.has(`/tags/${t}/`)) P("P1", `tag ${t}: multi-post page missing from sitemap`);
 }
 info.push(`distinct tags: ${Object.keys(tagCountsSrc).length}`);
+
+const seriesCountsSrc = {};
+for (const { data } of blogSources) {
+  if (data.draft) continue;
+  const series = typeof data.series === "string" ? data.series.trim() : "";
+  if (series) seriesCountsSrc[series] = (seriesCountsSrc[series] || 0) + 1;
+}
+if (!sitemapPathnames.has("/series/")) P("P1", "sitemap missing /series/ index");
+for (const [series, n] of Object.entries(seriesCountsSrc)) {
+  const f = path.join(DIST, "series", series, "index.html");
+  if (!fs.existsSync(f)) { P("P1", `missing series page ${series}`); continue; }
+  const html = fs.readFileSync(f, "utf8");
+  const li = (html.match(/<li class="flex gap-4 items-baseline">/g) || []).length;
+  if (li !== n) P("P2", `series ${series}: src ${n} posts vs page ${li} rows`);
+}
+if (seriesPages.length !== Object.keys(seriesCountsSrc).length) {
+  P("P1", `series page count ${seriesPages.length} != source series count ${Object.keys(seriesCountsSrc).length}`);
+}
+info.push(`distinct series: ${Object.keys(seriesCountsSrc).length}`);
 
 // ---------- 10. Projects order + links ----------
 const projIndex = fs.readFileSync(path.join(DIST, "projects", "index.html"), "utf8");
