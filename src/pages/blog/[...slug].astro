@@ -6,7 +6,7 @@ import FormattedDate from "@components/FormattedDate.astro";
 import Link from "@components/Link.astro";
 import { readingTime, readingMinutes } from "@lib/utils";
 import BackToPrev from "@components/BackToPrev.astro";
-import { getImage } from "astro:assets";
+import { getImage, Picture } from "astro:assets";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog"))
@@ -14,26 +14,47 @@ export async function getStaticPaths() {
     .sort((a, b) =>
       b.data.date.valueOf() - a.data.date.valueOf() ||
       a.slug.localeCompare(b.slug));
-  return posts.map((post, i) => ({
-    params: { slug: post.slug },
-    props: {
-      post,
-      newer: posts[i - 1] ?? null,
-      older: posts[i + 1] ?? null,
-    },
-  }));
+  const bySeries = new Map<string, CollectionEntry<"blog">[]>();
+  for (const post of posts) {
+    const series = post.data.series?.trim();
+    if (!series) continue;
+    const list = bySeries.get(series) ?? [];
+    list.push(post);
+    bySeries.set(series, list);
+  }
+  for (const list of bySeries.values()) {
+    list.sort((a, b) =>
+      a.data.date.valueOf() - b.data.date.valueOf() ||
+      a.slug.localeCompare(b.slug));
+  }
+
+  return posts.map((post, i) => {
+    const seriesName = post.data.series?.trim() ?? "";
+    const seriesPosts = seriesName ? (bySeries.get(seriesName) ?? []) : [];
+    return {
+      params: { slug: post.slug },
+      props: {
+        post,
+        newer: posts[i - 1] ?? null,
+        older: posts[i + 1] ?? null,
+        seriesPosts: seriesPosts.length >= 2 ? seriesPosts : [],
+      },
+    };
+  });
 }
 type Props = {
   post: CollectionEntry<"blog">;
   newer: CollectionEntry<"blog"> | null;
   older: CollectionEntry<"blog"> | null;
+  seriesPosts: CollectionEntry<"blog">[];
 };
 
-const { post, newer, older } = Astro.props;
+const { post, newer, older, seriesPosts } = Astro.props;
 const { Content, headings } = await post.render();
-const { title, date, updatedDate, tags, categories, cover } = post.data;
+const { title, date, updatedDate, tags, categories, series, cover, coverAlt } = post.data;
+const seriesIndex = seriesPosts.findIndex(item => item.slug === post.slug);
 const coverImage = cover
-  ? await getImage({ src: cover, width: 1200, format: "png" })
+  ? await getImage({ src: cover, width: 1200, format: "jpg", quality: 90 })
   : null;
 
 const tocHeadings = headings.filter(h => h.depth >= 2 && h.depth <= 3);
@@ -66,8 +87,11 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body) >= 8;
       <h1 class="animate text-2xl font-semibold text-black dark:text-white">
         {title}
       </h1>
-      {(categories.length > 0 || tags.length > 0) && (
+      {(series || categories.length > 0 || tags.length > 0) && (
         <div class="animate flex flex-wrap gap-x-4 text-sm text-black/60 dark:text-white/70">
+          {series && (
+            <span>系列：{series}</span>
+          )}
           {categories.length > 0 && (
             <span>分类：{categories.join(" · ")}</span>
           )}
@@ -79,11 +103,17 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body) >= 8;
         </div>
       )}
     </div>
-    {coverImage && (
-      <img
-        src={coverImage.src}
-        {...coverImage.attributes}
-        alt={title}
+    {cover && (
+      <Picture
+        src={cover}
+        widths={[600, 1200]}
+        sizes="(max-width: 640px) calc(100vw - 40px), 600px"
+        formats={["webp"]}
+        fallbackFormat="jpg"
+        quality={90}
+        width={1200}
+        priority
+        alt={coverAlt ?? `《${title}》封面`}
         class="animate my-8 w-full h-auto rounded-lg border border-black/10 dark:border-white/15"
       />
     )}
@@ -104,6 +134,29 @@ const showToc = tocHeadings.length >= 4 || readingMinutes(post.body) >= 8;
     <article class="animate">
       <Content />
     </article>
+    {series && seriesPosts.length >= 2 && (
+      <section class="animate mt-12 rounded border border-black/10 dark:border-white/15 px-4 py-4 text-sm">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+          <div class="font-medium text-black dark:text-white">
+            系列：{series}
+          </div>
+          <div class="text-xs text-black/60 dark:text-white/70">
+            第 {seriesIndex + 1} / {seriesPosts.length} 篇
+          </div>
+        </div>
+        <ol class="space-y-1.5 list-decimal list-inside">
+          {seriesPosts.map(item => (
+            <li class={item.slug === post.slug ? "font-medium text-black dark:text-white" : "text-black/70 dark:text-white/70"}>
+              {item.slug === post.slug ? (
+                <span>{item.data.title}（当前）</span>
+              ) : (
+                <Link href={`/blog/${item.slug}/`} underline={false}>{item.data.title}</Link>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
     {(newer || older) && (
       <nav class="animate mt-16 pt-8 border-t border-black/10 dark:border-white/15 flex justify-between gap-6 text-sm">
         <div class="min-w-0">
