@@ -18,5 +18,9 @@ pnpm-debug.log*
 .env
 .env.production
 
+# Python helper scripts
+__pycache__/
+*.py[cod]
+
 # macOS-specific files
 .DS_Store
